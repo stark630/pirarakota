@@ -37,7 +37,10 @@
             <a href="mailto:info@pirarakota.co.za">info@pirarakota.co.za</a>.</p>
     </article>
 
-    <script src="orders.js?v=20261209a"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+    <script src="db.js?v=20261209a"></script>
     <script>
         (function () {
             const $ = function (id) { return document.getElementById(id); };
@@ -56,14 +59,24 @@
                 return digits ? 'PK-' + digits : '';
             }
 
-            function show(num) {
+            async function show(num) {
                 const msg = $('t-msg'), box = $('t-result');
                 msg.textContent = '';
                 box.hidden = true;
 
                 if (!num) { msg.textContent = 'Please enter your order number.'; return; }
+                if (!window.pkdb) { msg.textContent = 'Tracking is not available right now. Please contact us below.'; return; }
 
-                const o = (typeof ORDERS !== 'undefined') ? ORDERS[num] : null;
+                msg.textContent = 'Looking up ' + num + '...';
+                let o = null;
+                try {
+                    o = await window.pkdb.trackOrder(num);
+                } catch (e) {
+                    msg.textContent = 'We could not check your order right now. Please try again, or contact us below.';
+                    return;
+                }
+                msg.textContent = '';
+
                 if (!o) {
                     msg.textContent = 'We could not find ' + num + ' yet. New orders can take a few hours to show up. Check the number or contact us below.';
                     return;

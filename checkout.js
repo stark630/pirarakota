@@ -9,7 +9,8 @@
         freeShippingOver: 900,     
         demoMode:         true,    
         processingMs:     2800,    
-        storageKey:       'pirara-bag'
+        storageKey:       'pirara-bag',
+        saveOrders:       false    // set to true once the placeOrder function is deployed
 
     };
 
@@ -104,9 +105,10 @@
         }
 
         return {
-            id:    cur,
-            name:  product.n,
-            price: product.p
+            id:       cur,
+            name:     product.n,
+            price:    product.p,
+            category: cur
         };
     }
 
@@ -128,10 +130,14 @@
         }
         else {
             state.cart.push({
-                id:    product.id,
-                name:  product.name,
-                price: product.price,
-                qty:   1
+                id:          product.id,
+                name:        product.name,
+                price:       product.price,
+                qty:         1,
+                category:    product.category || '',
+                productName: product.productName || '',
+                size:        product.size || '',
+                colour:      product.colour || ''
             });
         }
 
@@ -327,7 +333,7 @@
 
         const demoNote = SETTINGS.demoMode
             ? `<p class="co-demo-note">
-                   Demo mode: no money is taken and nothing is saved or sent.
+                   Demo mode: no money is taken${SETTINGS.saveOrders ? ', but your order details are saved so we can test tracking' : ' and nothing is saved or sent'}.
                    Please do not type real card details.
                </p>`
             : '';
@@ -852,6 +858,38 @@
        9. PAYING (processing animation, then success)
        ====================================================== */
 
+    function loadScript(src) {
+
+        return new Promise(function (resolve, reject) {
+            const s = document.createElement('script');
+            s.src     = src;
+            s.onload  = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    // Loads Firebase and db.js only when an order is actually being saved
+    function loadDb() {
+
+        if (window.pkdb) {
+            return Promise.resolve();
+        }
+
+        const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
+
+        return loadScript(base + 'firebase-app-compat.js')
+            .then(function () {
+                return Promise.all([
+                    loadScript(base + 'firebase-firestore-compat.js'),
+                    loadScript(base + 'firebase-functions-compat.js')
+                ]);
+            })
+            .then(function () {
+                return loadScript('db.js?v=20261209a');
+            });
+    }
+
     function processPayment(order) {
 
         /*
@@ -863,6 +901,29 @@
             using order.total and order.shipping. Do not send card numbers
             from this page.
         */
+
+        // Save the order in Firebase (prices are re-checked on the server)
+        if (SETTINGS.saveOrders) {
+
+            return loadDb()
+                .then(function () {
+
+                    const items = order.items.map(function (item) {
+                        return {
+                            category: item.category || String(item.id).split('-')[0],
+                            name:     item.productName || item.name,
+                            size:     item.size || '',
+                            colour:   item.colour || '',
+                            qty:      item.qty
+                        };
+                    });
+
+                    return window.pkdb.placeOrder(order.shipping, items);
+                })
+                .then(function (orderNumber) {
+                    return { orderNumber: orderNumber };
+                });
+        }
 
         return new Promise(function (resolve) {
 

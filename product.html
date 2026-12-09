@@ -155,7 +155,7 @@
                 const id = ('tee-' + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const label = name + ' (' + size + (colour ? ', ' + colour : '') + ')';
 
-                window.pirara.addToBag({ id: id, name: label, price: item.p });
+                window.pirara.addToBag({ id: id, name: label, price: item.p, category: 'tee', productName: name, size: size, colour: colour });
 
                 $('p-msg').textContent = 'Added to your bag.';
                 $('add-to-bag').textContent = 'Added ✓';
