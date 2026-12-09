@@ -1,18 +1,9 @@
-// db.js - talks to Supabase. Load it AFTER the supabase-js script:
-//
-//   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-//   <script src="db.js?v=20261209b"></script>
-//
-// Paste your Project URL and the "anon" / publishable key from
-// Supabase > Project Settings > API. These two are safe to publish:
-// the database rules (see supabase-setup.sql) protect the data.
-// NEVER paste the "service_role" key here.
 
 (function () {
     'use strict';
 
-    const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
-    const SUPABASE_KEY = 'YOUR-ANON-PUBLIC-KEY';
+    const SUPABASE_URL = 'https://iaglmbukrgjxgyckeeyp.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_ZKenMTpiwKfMfREHOMthvA_a89Vlixt';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
