@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Track Order – Pirara Kota</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="track.css">
+    <link rel="stylesheet" href="menu.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo">Pirara Kota</div>
+        <a class="back" href="index.html">← Back to shop</a>
+    </header>
+
+    <article class="track">
+        <h1>Track your order</h1>
+        <p class="lead">Enter the order number from your confirmation, for example <b>PK-123456</b>.</p>
+
+        <form class="track-form" id="t-form" novalidate>
+            <input id="t-input" type="text" inputmode="text" autocomplete="off" placeholder="Order number"
+                aria-label="Order number">
+            <button type="submit">Track</button>
+        </form>
+        <p id="t-msg" role="status"></p>
+
+        <section id="t-result" hidden>
+            <div class="t-head"><b id="t-num"></b><span id="t-date"></span></div>
+            <ol class="t-steps" id="t-steps"></ol>
+            <div class="t-info" id="t-info"></div>
+        </section>
+
+        <p class="t-help">Need help with your order? Call <a href="tel:+27681216203">068 121 6203</a> or email
+            <a href="mailto:info@pirarakota.co.za">info@pirarakota.co.za</a>.</p>
+    </article>
+
+    <script src="orders.js"></script>
+    <script>
+        (function () {
+            const $ = function (id) { return document.getElementById(id); };
+
+            const STEPS = [
+                { k: 'placed', t: 'Order placed', d: 'We have your order.' },
+                { k: 'packed', t: 'Packed', d: 'Your items are packed and ready for the courier.' },
+                { k: 'shipped', t: 'Shipped', d: 'Handed to the courier.' },
+                { k: 'out', t: 'Out for delivery', d: 'The courier is on the way to you.' },
+                { k: 'delivered', t: 'Delivered', d: 'Enjoy your Pirara!' }
+            ];
+
+            // "123456", "pk123456" and "PK-123456" all become PK-123456
+            function clean(v) {
+                const digits = String(v).replace(/\D/g, '');
+                return digits ? 'PK-' + digits : '';
+            }
+
+            function show(num) {
+                const msg = $('t-msg'), box = $('t-result');
+                msg.textContent = '';
+                box.hidden = true;
+
+                if (!num) { msg.textContent = 'Please enter your order number.'; return; }
+
+                const o = (typeof ORDERS !== 'undefined') ? ORDERS[num] : null;
+                if (!o) {
+                    msg.textContent = 'We could not find ' + num + ' yet. New orders can take a few hours to show up. Check the number or contact us below.';
+                    return;
+                }
+
+                const at = Math.max(0, STEPS.findIndex(function (s) { return s.k === o.status; }));
+
+                $('t-num').textContent = num;
+                $('t-date').textContent = o.date ? 'Updated ' + o.date : '';
+
+                const list = $('t-steps');
+                list.innerHTML = '';
+                STEPS.forEach(function (s, i) {
+                    const li = document.createElement('li');
+                    li.className = 't-step' + (i < at ? ' is-done' : '') + (i === at ? ' is-now' : '');
+                    const dot = document.createElement('i');
+                    dot.textContent = i <= at ? '✓' : '';
+                    const t = document.createElement('strong');
+                    t.textContent = s.t;
+                    const d = document.createElement('small');
+                    d.textContent = s.d;
+                    li.appendChild(dot); li.appendChild(t);
+                    if (i === at) li.appendChild(d);
+                    list.appendChild(li);
+                });
+
+                const info = $('t-info');
+                info.innerHTML = '';
+                function line(label, text) {
+                    const p = document.createElement('p');
+                    const b = document.createElement('b');
+                    b.textContent = label + ': ';
+                    p.appendChild(b);
+                    p.appendChild(document.createTextNode(text));
+                    info.appendChild(p);
+                }
+                if (o.courier) line('Courier', o.courier);
+                if (o.tracking) line('Tracking number', o.tracking);
+                if (o.note) line('Note', o.note);
+                info.style.display = info.children.length ? '' : 'none';
+
+                box.hidden = false;
+            }
+
+            $('t-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const num = clean($('t-input').value);
+                if (num) $('t-input').value = num;
+                show(num);
+            });
+
+            // a link like track.html?order=PK-123456 fills it in and looks it up
+            const q = new URLSearchParams(location.search).get('order');
+            if (q) { const n = clean(q); $('t-input').value = n; show(n); }
+        })();
+    </script>
+    <script src="menu.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>All tees – Pirara Kota</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="checkout.css">
+    <link rel="stylesheet" href="menu.css">
+    <style>
+        .back { pointer-events: auto }
+        .all-tees { min-height: 80vh }
+        .all-tees .grid { max-width: 1200px }
+
+        .search { display: flex; gap: 10px; max-width: 520px; margin: 0 0 14px }
+        .search input {
+            flex: 1 1 auto; min-width: 0; padding: 13px 18px;
+            background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px;
+            font-family: Arial, sans-serif; font-size: 16px
+        }
+        .search input::placeholder { color: var(--mute) }
+        .search input:focus { outline: none; box-shadow: 0 0 0 3px rgba(199, 210, 54, .7) }
+        .search button {
+            flex: 0 0 auto; padding: 0 22px; background: var(--gold); color: #000;
+            border: 2px solid var(--ink); border-radius: 999px; font: inherit; font-size: 14px;
+            text-transform: uppercase; cursor: pointer
+        }
+        .search button:active { transform: scale(.96) }
+        .all-tees .count { margin: 0 0 22px; font-size: 14px; max-width: none }
+        .all-tees .none { margin: 8px 0; font-size: 16px; color: var(--ink) }
+
+        @media (max-width: 600px) {
+            .search { margin-bottom: 10px }
+            .search input { padding: 11px 16px }
+            .search button { padding: 0 16px; font-size: 13px }
+            .all-tees .count { font-size: 13px; margin-bottom: 16px }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">Pirara Kota</div>
+        <a class="back" href="index.html#tees">← Back to shop</a>
+        <button id="bag" aria-live="polite" aria-label="Bag">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span id="bagCount" hidden>0</span>
+        </button>
+    </header>
+
+    <section class="shop all-tees">
+        <h2>All<br><span>tees</span></h2>
+
+        <form class="search" id="s-form" role="search" novalidate>
+            <input id="s-input" type="search" placeholder="Search tees" aria-label="Search tees" autocomplete="off"
+                enterkeyhint="search">
+            <button type="submit">Search</button>
+        </form>
+        <p class="count" id="s-count" role="status"></p>
+
+        <div class="grid" id="all-grid"></div>
+        <p class="none" id="s-none" hidden>No tees found. Try a different word.</p>
+    </section>
+
+    <script src="product.js"></script>
+    <script>
+        (function () {
+            const $ = function (id) { return document.getElementById(id); };
+            const grid = $('all-grid');
+            const price = P.tee;
+
+            function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+
+            function makeCard(t) {
+                const name = t.n || 'Pirara tee';
+                const variants = t.v;
+                const fig = document.createElement('figure');
+                fig.className = 'card';
+
+                const ph = document.createElement('span');
+                ph.className = 'ph';
+                ph.textContent = 'Photo coming soon';
+                const main = document.createElement('img');
+                main.alt = name;
+                const back = document.createElement('img');
+                back.className = 'real';
+                back.alt = name + ' back';
+                main.onerror = function () { main.removeAttribute('src'); };
+                back.onerror = function () { back.removeAttribute('src'); };
+
+                const cap = document.createElement('figcaption');
+                cap.innerHTML = '<span></span><b>' + (price.was ? '<s style="opacity:.6">R' + price.was + '</s> ' : '') + 'R' + price.p + '</b>';
+                cap.firstChild.textContent = name;
+
+                fig.appendChild(ph); fig.appendChild(main); fig.appendChild(back); fig.appendChild(cap);
+
+                const flip = document.createElement('button');
+                flip.type = 'button';
+                flip.className = 'flip';
+                flip.textContent = '↻';
+                flip.setAttribute('aria-label', 'Show other side');
+                flip.onclick = function (e) { e.stopPropagation(); fig.classList.toggle('on'); };
+                fig.appendChild(flip);
+
+                function pick(i) {
+                    const v = variants[i];
+                    main.src = 'photos/' + v.a;
+                    if (v.b) { back.src = 'photos/' + v.b; } else { back.removeAttribute('src'); }
+                    flip.hidden = !v.b;
+                    fig.classList.remove('on');
+                    fig.querySelectorAll('.vs button').forEach(function (btn, j) { btn.setAttribute('aria-pressed', j === i); });
+                }
+
+                if (variants.length > 1) {
+                    const vs = document.createElement('div');
+                    vs.className = 'vs';
+                    variants.forEach(function (v, i) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'v-' + v.c;
+                        btn.textContent = v.c;
+                        btn.setAttribute('aria-label', v.c === 'B' ? 'Black' : 'White');
+                        btn.onclick = function (e) { e.stopPropagation(); pick(i); };
+                        vs.appendChild(btn);
+                    });
+                    fig.appendChild(vs);
+                }
+
+                pick(0);
+                fig.onclick = function () {
+                    const item = { n: name, p: price.p, w: price.was || 0, v: variants };
+                    location.href = 'product.html?item=' + encodeURIComponent(JSON.stringify(item));
+                };
+
+                const colours = variants.map(function (v) { return v.c === 'B' ? 'black' : v.c === 'W' ? 'white' : ''; }).join(' ');
+                return { el: fig, key: norm(name + ' ' + colours) };
+            }
+
+            const cards = TEES.map(makeCard);
+            cards.forEach(function (c) { grid.appendChild(c.el); });
+
+            function filter() {
+                const words = norm($('s-input').value).split(/\s+/).filter(Boolean);
+                let shown = 0;
+                cards.forEach(function (c) {
+                    const ok = words.every(function (w) { return c.key.indexOf(w) !== -1; });
+                    c.el.hidden = !ok;
+                    c.el.style.display = ok ? '' : 'none';
+                    if (ok) shown++;
+                });
+                $('s-none').hidden = shown !== 0;
+                $('s-count').textContent = words.length
+                    ? shown + ' of ' + cards.length + ' tees'
+                    : cards.length + ' tees';
+            }
+
+            $('s-input').addEventListener('input', filter);
+            $('s-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                filter();
+                $('s-input').blur();   // closes the phone keyboard so the results are visible
+            });
+
+            const q = new URLSearchParams(location.search).get('q');
+            if (q) $('s-input').value = q;
+            filter();
+        })();
+    </script>
+    <script src="checkout.js"></script>
+    <script src="menu.js"></script>
+</body>
+
+</html>

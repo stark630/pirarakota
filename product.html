@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Pirara Kota</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="checkout.css">
+    <style>
+        .back { pointer-events: auto }
+        .product { position: relative; z-index: 3; max-width: 1000px; margin: 0 auto; padding: 24px 24px 90px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start }
+        .product .photos { display: grid; gap: 12px }
+        .product .photos img { width: 100%; display: block; border-radius: 10px; background: #e7e2d6 }
+        .product h1 { font-size: clamp(28px, 6vw, 48px); line-height: 1; margin: 0 0 12px; text-transform: uppercase }
+        .product #p-price { font-size: 28px; color: var(--ink); margin-bottom: 14px }
+        .product #p-price s { color: var(--mute); font-size: .7em }
+        .product p, .product li { font-family: Arial, sans-serif; line-height: 1.6; color: var(--bone) }
+        .product h2 { font-size: 14px; color: var(--mute); text-transform: uppercase; margin: 24px 0 8px }
+        .product ul { padding-left: 20px; margin: 0 }
+        .product a { color: var(--ink); text-decoration: underline }
+        #add-to-bag { font: inherit; cursor: pointer; background: var(--red); color: #000; border: 0; border-radius: 6px; padding: 14px 28px; font-size: 16px; margin-top: 24px; pointer-events: auto }
+        #add-to-bag:active { transform: scale(.96) }
+        #p-msg { font-family: Arial, sans-serif; min-height: 1.4em; margin: 10px 0 0; color: var(--ink); font-weight: bold }
+        @media (max-width: 600px) {
+            .product { padding: 16px 16px 70px; gap: 22px }
+            .product h1 { font-size: clamp(24px, 7vw, 30px) }
+            .product #p-price { font-size: 22px }
+            .product p, .product li { font-size: 14px }
+            .product h2 { font-size: 12px; margin: 20px 0 8px }
+            #add-to-bag { width: 100%; font-size: 15px; padding: 14px 20px }
+        }
+    </style>
+    <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Pirara Kota</div>
+        <a class="back" href="index.html#tees">← Back to shop</a>
+        <button id="bag" aria-live="polite" aria-label="Bag">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span id="bagCount" hidden>0</span>
+        </button>
+    </header>
+
+    <article class="product">
+        <div class="photos" id="photos"></div>
+
+        <div class="details">
+            <h1 id="p-name"></h1>
+            <div id="p-price"></div>
+            <p id="p-desc"></p>
+
+            <div id="colour-box">
+                <h2>Colour</h2>
+                <div class="row" id="p-colours"></div>
+            </div>
+
+            <h2>Size</h2>
+            <div class="row" id="p-sizes"></div>
+
+            <button type="button" id="add-to-bag">Add to bag</button>
+            <p id="p-msg" role="status"></p>
+
+            <h2>Details</h2>
+            <ul>
+                <li>Free shipping over R900</li>
+                <li>Returns within 7 days of delivery (<a href="returns.html">see policy</a>)</li>
+            </ul>
+        </div>
+    </article>
+
+    <script>
+        // Edit these if you like
+        const SIZES = ['S', 'M', 'L', 'XL'];
+        const DESCRIPTION = 'Heavyweight cotton, boxy fit.';
+
+        (function () {
+            const $ = id => document.getElementById(id);
+
+            // the shop page sends the tee's details in the link
+            let item = null;
+            try { item = JSON.parse(new URLSearchParams(location.search).get('item')); } catch (e) { }
+            if (!item || !item.v || !item.v.length) { location.replace('index.html#tees'); return; }
+
+            let vi = 0, size = '';
+            const name = item.n || 'Pirara tee';
+
+            document.title = name + ' – Pirara Kota';
+            $('p-name').textContent = name;
+            $('p-price').innerHTML = (item.w ? '<s>R' + item.w + '</s> ' : '') + 'R' + item.p;
+            $('p-desc').textContent = DESCRIPTION;
+
+            function showPhotos() {
+                const v = item.v[vi];
+                $('photos').innerHTML = '';
+                [v.a, v.b].forEach(function (file, i) {
+                    if (!file) return;
+                    const img = document.createElement('img');
+                    img.src = 'photos/' + file;
+                    img.alt = name + (i ? ' back' : ' front');
+                    img.onerror = function () { img.remove(); };
+                    $('photos').appendChild(img);
+                });
+            }
+
+            // colour buttons, only when the tee comes in more than one colour
+            if (item.v.length > 1) {
+                item.v.forEach(function (v, i) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tab';
+                    b.textContent = v.c === 'B' ? 'Black' : 'White';
+                    b.setAttribute('aria-pressed', i === vi);
+                    b.onclick = function () {
+                        vi = i;
+                        $('p-colours').querySelectorAll('button').forEach(function (x, j) {
+                            x.setAttribute('aria-pressed', j === i);
+                        });
+                        showPhotos();
+                    };
+                    $('p-colours').appendChild(b);
+                });
+            } else {
+                $('colour-box').remove();
+            }
+
+            // size buttons
+            SIZES.forEach(function (s) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'tab';
+                b.textContent = s;
+                b.setAttribute('aria-pressed', 'false');
+                b.onclick = function () {
+                    size = s;
+                    $('p-msg').textContent = '';
+                    $('p-sizes').querySelectorAll('button').forEach(function (x) {
+                        x.setAttribute('aria-pressed', x === b);
+                    });
+                };
+                $('p-sizes').appendChild(b);
+            });
+
+            // add to bag
+            $('add-to-bag').onclick = function () {
+                if (!size) { $('p-msg').textContent = 'Please choose a size first.'; return; }
+                if (!window.pirara) { $('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return; }
+
+                const colour = item.v.length > 1 ? (item.v[vi].c === 'B' ? 'Black' : 'White') : '';
+                const id = ('tee-' + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                const label = name + ' (' + size + (colour ? ', ' + colour : '') + ')';
+
+                window.pirara.addToBag({ id: id, name: label, price: item.p });
+
+                $('p-msg').textContent = 'Added to your bag.';
+                $('add-to-bag').textContent = 'Added ✓';
+                setTimeout(function () { $('add-to-bag').textContent = 'Add to bag'; }, 1500);
+            };
+
+            showPhotos();
+        })();
+    </script>
+    <script src="checkout.js"></script>
+    <script src="menu.js"></script>
+</body>
+</html>

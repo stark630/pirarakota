@@ -1,0 +1,266 @@
+/* "Worn by" strip (home page) and person page */
+.back { pointer-events: auto }
+
+/* ---------- strip on the home page ---------- */
+.people {
+    position: relative;
+    z-index: 3;
+    background: var(--bg);
+    padding: 64px 24px 56px;
+    border-top: 4px solid var(--ink)
+}
+
+.people h2 {
+    font-size: clamp(32px, 8vw, 72px);
+    line-height: .95;
+    margin: 0 0 12px;
+    text-transform: uppercase
+}
+
+.people h2 span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--ink)
+}
+
+.people .note {
+    margin: 0 0 28px;
+    max-width: 52ch;
+    color: var(--mute);
+    font-family: Arial, sans-serif;
+    line-height: 1.5
+}
+
+.people[hidden] { display: none }
+
+/* ---------- 3D ring ---------- */
+.ring {
+    position: relative;
+    margin: 0 -24px          /* let the ring use the full screen width */
+}
+
+.ring-stage {
+    position: relative;
+    height: clamp(420px, 62vw, 600px);
+    overflow: hidden;
+    touch-action: pan-y;      /* sideways = spin the ring, up/down = scroll the page */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    outline: none
+}
+
+.ring-stage:active { cursor: grabbing }
+.ring-stage:focus-visible { outline: 2px dashed var(--ink); outline-offset: -6px }
+
+.ring-floor {
+    position: absolute;
+    left: 50%;
+    bottom: 3%;
+    width: min(60%, 340px);
+    height: 30px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0) 70%);
+    pointer-events: none
+}
+
+.pr-item {
+    position: absolute;
+    left: 50%;
+    bottom: 6%;
+    height: 86%;
+    display: block;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity, filter;
+    -webkit-tap-highlight-color: transparent
+}
+
+.pr-item img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    pointer-events: none
+}
+
+.pr-item:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px }
+
+/* stand-in figure until the real cut-out photo is added */
+.pr-sil {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 120 / 320
+}
+
+.pr-sil svg { display: block; width: 100%; height: 100%; fill: #d3cdbd }
+
+.pr-sil span {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: 90%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 11px;
+    color: #fff;
+    text-transform: uppercase
+}
+
+.pr-item:not(.is-front) .pr-sil span { display: none }
+
+.ring-btn {
+    position: absolute;
+    top: calc(clamp(420px, 62vw, 600px) / 2 - 22px);
+    z-index: 200;
+    width: 44px;
+    height: 44px;
+    padding: 0 0 4px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: rgba(244, 240, 232, .85);
+    color: var(--ink);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer
+}
+
+.ring-btn:hover { background: var(--gold) }
+.ring-prev { left: 14px }
+.ring-next { right: 14px }
+
+.ring-cap {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center
+}
+
+.ring-name { font-size: clamp(22px, 5vw, 32px); font-weight: 400; text-transform: uppercase }
+.ring-handle { font-family: Arial, sans-serif; color: var(--mute); min-height: 1.3em }
+.ring-link { margin-top: 12px }
+
+/* ---------- photo box (used everywhere) ---------- */
+.pp-photo {
+    position: relative;
+    overflow: hidden;
+    background: #e7e2d6;
+    display: grid;
+    place-items: center
+}
+
+.pp-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.pp-ph { font-size: 12px; color: var(--mute); text-transform: uppercase; text-align: center; padding: 0 8px }
+
+/* ---------- person page ---------- */
+#person-page {
+    position: relative;
+    z-index: 3;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 24px 90px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    align-items: start
+}
+
+#person-page .pp-left .pp-photo {
+    aspect-ratio: 4 / 5;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 92%, #d9d3c4 0%, #ece8dd 55%, #f4f0e8 100%)
+}
+
+#person-page .pp-left .pp-photo img {
+    object-fit: contain;
+    object-position: 50% 100%
+}
+
+#person-page h1 {
+    font-size: clamp(32px, 7vw, 56px);
+    line-height: 1;
+    margin: 0 0 8px;
+    text-transform: uppercase
+}
+
+#person-page h2 {
+    font-size: 14px;
+    color: var(--mute);
+    text-transform: uppercase;
+    margin: 28px 0 12px
+}
+
+.pp-handle { margin: 0 0 12px; font-family: Arial, sans-serif; color: var(--mute) }
+.pp-lead { margin: 0; font-family: Arial, sans-serif; line-height: 1.6 }
+
+.pp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px
+}
+
+.pp-prod {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform .2s
+}
+
+.pp-prod:hover, .pp-prod:focus-visible { transform: translateY(-3px); outline: none }
+.pp-prod .pp-photo { aspect-ratio: 4 / 5 }
+.pp-prod-info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; font-family: Arial, sans-serif }
+.pp-prod-info b { font-family: "Archivo Black", "Arial Black", Impact, sans-serif; font-weight: 400; font-size: 14px; text-transform: uppercase }
+.pp-price { font-size: 14px }
+.pp-price s { color: var(--mute) }
+.pp-prod-info small { color: var(--mute); font-size: 12px }
+.pp-prod-info em { font-style: normal; font-size: 13px; text-decoration: underline; margin-top: 4px }
+
+.pp-btn {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 12px 22px;
+    background: var(--gold);
+    color: #000;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 14px
+}
+
+@media (max-width: 600px) {
+    .people { padding: 48px 14px 40px }
+    .ring { margin: 0 -14px }
+    .ring-btn { width: 38px; height: 38px; font-size: 22px; left: auto }
+    .ring-prev { left: 8px }
+    .ring-next { right: 8px }
+    #person-page { padding: 16px 16px 80px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pp-prod { transition: none }
+}
+
+@media (max-width: 600px) {
+    .people h2 { font-size: clamp(26px, 8vw, 34px) }
+    .people .note { font-size: 14px; margin-bottom: 18px }
+    .ring-name { font-size: 20px }
+    #person-page h1 { font-size: clamp(26px, 8vw, 34px) }
+    #person-page h2 { font-size: 12px; margin: 22px 0 10px }
+    .pp-lead, .pp-handle { font-size: 14px }
+    .pp-prod-info b { font-size: 12px }
+    .pp-price { font-size: 13px }
+    .pp-prod-info small { font-size: 11px }
+    .pp-btn { font-size: 13px; padding: 11px 20px }
+}

@@ -1,0 +1,816 @@
+.co-overlay {
+    --co-bg: #0b0b0b;
+    --co-panel: #121212;
+    --co-field: #181818;
+    --co-line: #2a2a2a;
+    --co-text: #ffffff;
+    --co-muted: #8a8a8a;
+    --co-gold: #c7d236;
+    --co-red: #e4262c;
+    --co-green: #2fcf7a;
+    --co-radius: 14px;
+}
+
+.co-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: 24px 16px 60px;
+    overflow-y: auto;
+
+    background: rgba(0, 0, 0, 0.86);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+
+    color: var(--co-text);
+    font-family: Arial, Helvetica, sans-serif;
+    pointer-events: auto;
+}
+
+.co-overlay.is-open {
+    display: flex;
+}
+
+.co-window {
+    position: relative;
+
+    width: 100%;
+    max-width: 1020px;
+    margin: auto;
+
+    background: var(--co-panel);
+    border: 1px solid var(--co-line);
+    border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+
+    overflow: hidden;
+}
+
+.co-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--co-line);
+}
+
+.co-brand {
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.co-steps {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.co-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    color: var(--co-muted);
+}
+
+.co-step-dot {
+    display: grid;
+    place-items: center;
+
+    width: 22px;
+    height: 22px;
+
+    border: 2px solid var(--co-line);
+    border-radius: 50%;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.co-step.is-active {
+    color: var(--co-text);
+    border-bottom: 2px solid var(--co-gold);
+    padding-bottom: 4px;
+}
+
+.co-step.is-active .co-step-dot {
+    background: var(--co-gold);
+    border-color: var(--co-gold);
+    color: #000;
+}
+
+.co-step.is-done .co-step-dot {
+    background: var(--co-green);
+    border-color: var(--co-green);
+    color: #000;
+}
+
+.co-close {
+    width: 36px;
+    height: 36px;
+
+    background: transparent;
+    border: 1px solid var(--co-line);
+    border-radius: 50%;
+
+    color: var(--co-text);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.co-close:hover {
+    border-color: var(--co-gold);
+    color: var(--co-gold);
+}
+
+.co-panel {
+    padding: 28px 24px 32px;
+}
+
+.co-panel[hidden] {
+    display: none;
+}
+
+.co-title {
+    margin: 0 0 6px;
+
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 22px;
+    text-transform: uppercase;
+}
+
+.co-hint {
+    margin: 0 0 22px;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--co-muted);
+}
+
+.co-demo-note {
+    margin: 0 0 20px;
+    padding: 10px 14px;
+
+    background: rgba(199, 210, 54, 0.12);
+    border: 1px dashed var(--co-gold);
+    border-radius: 10px;
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--co-gold);
+}
+
+.co-items {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.co-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+
+    padding: 16px 0;
+    border-bottom: 1px solid var(--co-line);
+}
+
+.co-item-name {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.co-item-price {
+    margin-top: 4px;
+
+    font-size: 13px;
+    color: var(--co-muted);
+}
+
+.co-qty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.co-qty button {
+    width: 30px;
+    height: 30px;
+
+    background: var(--co-field);
+    border: 1px solid var(--co-line);
+    border-radius: 8px;
+
+    color: var(--co-text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.co-qty button:hover {
+    border-color: var(--co-gold);
+}
+
+.co-qty span {
+    min-width: 18px;
+    text-align: center;
+}
+
+.co-remove {
+    background: transparent;
+    border: 0;
+
+    color: var(--co-muted);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.co-remove:hover {
+    color: var(--co-red);
+}
+
+.co-empty {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--co-muted);
+}
+
+.co-totals {
+    margin: 0 0 22px auto;
+    max-width: 340px;
+}
+
+.co-totals-row {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--co-muted);
+}
+
+.co-totals-row.is-total {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--co-line);
+
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--co-text);
+}
+
+.co-totals-row.is-total span:last-child {
+    color: var(--co-gold);
+}
+
+.co-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.co-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.co-field.is-wide {
+    grid-column: 1 / -1;
+}
+
+.co-field label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--co-muted);
+}
+
+.co-field input,
+.co-field select {
+    width: 100%;
+    padding: 13px 14px;
+
+    background: var(--co-field);
+    border: 1.5px solid var(--co-line);
+    border-radius: 10px;
+
+    color: var(--co-text);
+    font-size: 15px;
+    font-family: inherit;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.co-field input:focus,
+.co-field select:focus {
+    outline: none;
+    border-color: var(--co-gold);
+    box-shadow: 0 0 0 3px rgba(199, 210, 54, 0.2);
+}
+
+.co-field.has-error input,
+.co-field.has-error select {
+    border-color: var(--co-red);
+}
+
+.co-error {
+    min-height: 14px;
+
+    font-size: 12px;
+    color: var(--co-red);
+}
+
+.co-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    margin-top: 24px;
+}
+
+.co-btn {
+    padding: 14px 26px;
+
+    border: 0;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: transform 0.15s, opacity 0.2s;
+}
+
+.co-btn:active {
+    transform: scale(0.97);
+}
+
+.co-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.co-btn-primary {
+    background: var(--co-gold);
+    color: #000;
+}
+
+.co-btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--co-line);
+    color: var(--co-text);
+}
+
+.co-btn-ghost:hover {
+    border-color: var(--co-gold);
+}
+
+.co-btn-pay {
+    width: 100%;
+    background: #2a5bd7;
+    color: #fff;
+}
+
+.co-pay-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: center;
+}
+
+.co-card-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.co-form-col .co-form {
+    grid-template-columns: 1fr 1fr;
+}
+
+.co-amount {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 18px 0 14px;
+    padding: 16px 18px;
+
+    background: var(--co-field);
+    border: 1px solid var(--co-line);
+    border-radius: 12px;
+
+    font-size: 13px;
+    color: var(--co-muted);
+}
+
+.co-amount strong {
+    font-size: 20px;
+    color: var(--co-text);
+}
+
+.co-secure {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--co-muted);
+}
+
+.co-scene {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1.586;
+
+    perspective: 1100px;
+}
+
+.co-card {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.4s;
+
+    border-radius: 18px;
+}
+
+.co-card.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.co-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    padding: 22px 24px;
+    border-radius: 18px;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    overflow: hidden;
+}
+
+.co-face-front {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    background: linear-gradient(135deg, #223a85 0%, #0f1c46 70%);
+    color: #fff;
+}
+
+.co-face-back {
+    padding: 0;
+
+    background: linear-gradient(135deg, #1d2a52 0%, #0b1330 80%);
+    transform: rotateY(180deg);
+}
+
+.co-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.co-chip {
+    width: 44px;
+    height: 34px;
+
+    background: linear-gradient(135deg, #f1d276, #b58a1b);
+    border-radius: 7px;
+}
+
+.co-card-tier {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    opacity: 0.8;
+}
+
+.co-card-number {
+    font-family: "Courier New", monospace;
+    font-size: clamp(16px, 4.6vw, 21px);
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+}
+
+.co-card-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.co-card-label {
+    margin-bottom: 3px;
+
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    opacity: 0.6;
+}
+
+.co-card-value {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.co-card-brand {
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 17px;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+.co-stripe {
+    height: 46px;
+    margin-top: 26px;
+
+    background: #05070f;
+}
+
+.co-signature {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    height: 36px;
+    margin: 22px 20px 0;
+    padding: 0 12px;
+
+    background: repeating-linear-gradient(90deg, #f3f3f3 0 6px, #dcdcdc 6px 12px);
+    border-radius: 4px;
+
+    color: #111;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    font-style: italic;
+}
+
+.co-card.is-processing {
+    animation: co-pulse-red 1.1s ease-in-out infinite;
+}
+
+.co-card.is-success {
+    animation: co-glow-green 1.6s ease-in-out infinite;
+}
+
+@keyframes co-pulse-red {
+    0% {
+        box-shadow: 0 0 10px 2px rgba(228, 38, 44, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 0 46px 12px rgba(228, 38, 44, 0.65);
+    }
+
+    100% {
+        box-shadow: 0 0 10px 2px rgba(228, 38, 44, 0.35);
+    }
+}
+
+@keyframes co-glow-green {
+    0% {
+        box-shadow: 0 0 14px 3px rgba(47, 207, 122, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 50px 14px rgba(47, 207, 122, 0.7);
+    }
+
+    100% {
+        box-shadow: 0 0 14px 3px rgba(47, 207, 122, 0.4);
+    }
+}
+
+.co-status {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.co-status-title {
+    margin: 0;
+
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 20px;
+}
+
+.co-status-text {
+    margin: 0;
+    max-width: 320px;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--co-muted);
+}
+
+.co-pay-layout.is-result {
+    grid-template-columns: 1fr;
+}
+
+.co-pay-layout.is-result .co-form-col {
+    display: none;
+}
+
+.co-pay-layout.is-result .co-status {
+    display: flex;
+}
+
+.co-pay-layout.is-result .co-scene {
+    max-width: 400px;
+}
+
+.co-spinner {
+    width: 26px;
+    height: 26px;
+
+    border: 3px solid var(--co-line);
+    border-top-color: var(--co-red);
+    border-radius: 50%;
+
+    animation: co-spin 0.8s linear infinite;
+}
+
+@keyframes co-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.co-check {
+    width: 56px;
+    height: 56px;
+}
+
+.co-check circle {
+    fill: none;
+    stroke: var(--co-green);
+    stroke-width: 3;
+    stroke-dasharray: 160;
+    stroke-dashoffset: 160;
+
+    animation: co-draw 0.7s ease forwards;
+}
+
+.co-check path {
+    fill: none;
+    stroke: var(--co-green);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+
+    animation: co-draw 0.5s ease 0.55s forwards;
+}
+
+@keyframes co-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .co-topbar {
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 14px 16px;
+    }
+
+    .co-brand {
+        font-size: 13px;
+    }
+
+    .co-pay-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .co-form,
+    .co-form-col .co-form {
+        grid-template-columns: 1fr;
+    }
+
+    .co-item {
+        grid-template-columns: 1fr auto;
+    }
+
+    .co-remove {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .co-steps {
+        gap: 12px;
+    }
+
+    .co-step-label {
+        display: none;
+    }
+
+    .co-step.is-active .co-step-label {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .co-card,
+    .co-card.is-processing,
+    .co-card.is-success,
+    .co-spinner,
+    .co-check circle,
+    .co-check path {
+        animation: none;
+        transition: none;
+    }
+
+    .co-check circle,
+    .co-check path {
+        stroke-dashoffset: 0;
+    }
+}
+
+
+/* ---- light theme for the bag and checkout window ---- */
+.co-overlay {
+    --co-panel: #f8f5ee;
+    --co-field: #ffffff;
+    --co-line: #d4cfc1;
+    --co-text: #0a0a0a;
+    --co-muted: #5d5a53
+}
+
+.co-step.is-active {
+    border-bottom-color: #0a0a0a
+}
+
+.co-totals-row.is-total span:last-child {
+    color: var(--co-text)
+}
+
+.co-demo-note {
+    color: #4d5200;
+    background: rgba(199, 210, 54, 0.25);
+    border-color: #8d9420
+}
+
+.co-close:hover,
+.co-qty button:hover,
+.co-btn-ghost:hover {
+    border-color: #0a0a0a;
+    color: #0a0a0a
+}
+
+.co-field input:focus,
+.co-field select:focus {
+    border-color: #0a0a0a;
+    box-shadow: 0 0 0 3px rgba(199, 210, 54, 0.6)
+}
+
+@media (max-width: 760px) {
+    .co-title { font-size: 18px }
+    .co-hint, .co-demo-note { font-size: 12px }
+    .co-item-name { font-size: 14px }
+    .co-item-price, .co-totals-row { font-size: 13px }
+    .co-totals-row.is-total { font-size: 16px }
+    .co-field input, .co-field select { font-size: 16px }  /* 16px stops iPhones zooming in on the fields */
+    .co-btn { font-size: 14px; padding: 13px 22px }
+    .co-status-title { font-size: 17px }
+    .co-panel { padding: 22px 16px 26px }
+}

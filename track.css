@@ -1,0 +1,277 @@
+/* Track order page */
+.track {
+    position: relative;
+    z-index: 3;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 24px 90px;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    text-align: center
+}
+
+.track h1 {
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: clamp(32px, 8vw, 56px);
+    line-height: 1;
+    margin: 0 0 16px;
+    text-transform: uppercase
+}
+
+.track .lead {
+    margin: 0 0 28px;
+    color: var(--mute)
+}
+
+.track-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center
+}
+
+.track-form input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 14px 16px;
+    background: #111;
+    border: 2px solid #2e3112;
+    border-radius: 10px;
+    color: var(--bone);
+    font: inherit;
+    font-size: 16px;
+    text-transform: uppercase
+}
+
+.track-form input::placeholder {
+    color: var(--mute);
+    text-transform: none
+}
+
+.track-form input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(199, 210, 54, .2)
+}
+
+.track-form button {
+    padding: 14px 26px;
+    background: var(--gold);
+    color: #000;
+    border: 0;
+    border-radius: 10px;
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 15px;
+    cursor: pointer
+}
+
+.track-form button:active {
+    transform: scale(.97)
+}
+
+#t-msg {
+    min-height: 1.4em;
+    margin: 14px 0 0;
+    color: var(--gold)
+}
+
+#t-result {
+    margin-top: 28px;
+    text-align: left
+}
+
+#t-result[hidden] {
+    display: none
+}
+
+.t-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #1f2310
+}
+
+.t-head b {
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    font-size: 22px;
+    font-weight: 400
+}
+
+.t-head span {
+    color: var(--mute);
+    font-size: 14px
+}
+
+.t-steps {
+    list-style: none;
+    margin: 24px 0;
+    padding: 0
+}
+
+.t-step {
+    position: relative;
+    padding: 0 0 26px 44px;
+    color: var(--mute)
+}
+
+.t-step:last-child {
+    padding-bottom: 0
+}
+
+.t-step::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 24px;
+    bottom: -2px;
+    width: 2px;
+    background: #2e3112
+}
+
+.t-step:last-child::before {
+    display: none
+}
+
+.t-step i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #2e3112;
+    border-radius: 50%;
+    background: #000;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    color: #000
+}
+
+.t-step strong {
+    display: block;
+    color: var(--mute);
+    font-size: 16px
+}
+
+.t-step small {
+    font-size: 13px
+}
+
+.t-step.is-done i,
+.t-step.is-now i {
+    background: var(--gold);
+    border-color: var(--gold)
+}
+
+.t-step.is-done::before {
+    background: var(--gold)
+}
+
+.t-step.is-done strong,
+.t-step.is-now strong {
+    color: var(--bone)
+}
+
+.t-step.is-now strong {
+    color: var(--gold)
+}
+
+.t-step.is-now i {
+    box-shadow: 0 0 0 4px rgba(199, 210, 54, .25)
+}
+
+.t-info {
+    padding: 14px 16px;
+    background: #111;
+    border-radius: 10px;
+    font-size: 14px
+}
+
+.t-info p {
+    margin: 0
+}
+
+.t-info p+p {
+    margin-top: 6px
+}
+
+.t-help {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--mute);
+    font-size: 14px
+}
+
+.t-help a {
+    color: var(--gold)
+}
+
+
+/* ---- light theme ---- */
+.track-form input {
+    background: #fff;
+    border-color: var(--line)
+}
+
+.track-form input:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(199, 210, 54, .6)
+}
+
+#t-msg {
+    color: var(--ink);
+    font-weight: bold
+}
+
+.t-head {
+    border-bottom-color: var(--line)
+}
+
+.t-step::before,
+.t-step i {
+    background-color: var(--line);
+    border-color: var(--line)
+}
+
+.t-step i {
+    background: var(--bg)
+}
+
+.t-step.is-done::before {
+    background: var(--ink)
+}
+
+.t-step.is-done i,
+.t-step.is-now i {
+    background: var(--gold);
+    border-color: var(--ink)
+}
+
+.t-step.is-now strong {
+    color: var(--ink)
+}
+
+.t-info {
+    background: #e7e2d6
+}
+
+.t-help a {
+    color: var(--ink);
+    text-decoration: underline
+}
+
+@media (max-width: 600px) {
+    .track { padding: 16px 16px 70px }
+    .track h1 { font-size: clamp(26px, 8vw, 34px) }
+    .track .lead { font-size: 14px; margin-bottom: 20px }
+    .track-form input { font-size: 16px }  /* 16px stops iPhones zooming in when you tap the box */
+    .track-form button { font-size: 14px; padding: 13px 22px }
+    .t-head b { font-size: 18px }
+    .t-head span { font-size: 12px }
+    .t-step strong { font-size: 15px }
+    .t-step small, .t-info, .t-help { font-size: 13px }
+}
