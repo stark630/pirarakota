@@ -26,10 +26,12 @@ const TEES = [
 
 // Accessories (bucket hats, caps, sunglasses): n = name, v = photos (a = main, b = second)
 const ACCESSORIES = [
-    { n: 'Bucket hat - tan', v: [{ a: 'hat1.jpg' }] },
-    { n: 'Bucket hat - beige', v: [{ a: 'hat2.jpg' }] },
-    { n: 'Bucket hat - pink', v: [{ a: 'hat3.jpg' }] },
-    { n: 'Suede cap - mustard', v: [{ a: 'cap1-front.jpg', b: 'cap1-side.jpg' }] },
-    { n: 'Suede cap - brown', v: [{ a: 'cap2.jpg' }] },
+    { n: 'Bucket hat', v: [
+        { c: 'tan', cn: 'Tan', hex: '#d9bf9b', a: 'hat1.jpg' },
+        { c: 'beige', cn: 'Beige', hex: '#eadbb8', a: 'hat2.jpg' },
+        { c: 'pink', cn: 'Pink', hex: '#dba5a2', a: 'hat3.jpg' }] },
+    { n: 'Suede cap', v: [
+        { c: 'mustard', cn: 'Mustard', hex: '#d9a21b', a: 'cap1-front.jpg', b: 'cap1-side.jpg' },
+        { c: 'brown', cn: 'Brown', hex: '#a9582f', a: 'cap2.jpg' }] },
     { n: 'Sunglasses', v: [{ a: 'sunglasses1.jpg' }] }
 ];

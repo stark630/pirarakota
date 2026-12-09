@@ -52,11 +52,11 @@
                 a.href = 'person.html?p=' + encodeURIComponent(p.id);
                 a.dataset.i = i;
                 a.draggable = false;
-                a.setAttribute('aria-label', p.name + ' - see what they are wearing');
+                a.setAttribute('aria-label', 'Get inspired - see what they are wearing');
                 if (i >= list.length) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
                 if (p.photo) {
                     const img = document.createElement('img');
-                    img.alt = p.name + ' wearing Pirara';
+                    img.alt = 'Wearing Pirara';
                     img.draggable = false;
                     img.onerror = function () { img.replaceWith(silhouette()); };
                     img.src = p.photo;
@@ -236,6 +236,16 @@
     function readItem(text) {
         if (text && typeof text === 'object') return text;      // the older { tee: '...' } way still works
         let t = ' ' + String(text).toLowerCase().replace(/[()]/g, ' ') + ' ';
+        if (/\b(sunglasses|glasses|shades|bucket|hats?|caps?)\b/.test(t) && typeof ACCESSORIES !== 'undefined') {
+            const want = /\b(sunglasses|glasses|shades)\b/.test(t) ? 'sunglasses' : /\bcaps?\b/.test(t) ? 'suede cap' : 'bucket hat';
+            const acc = ACCESSORIES.find(function (a) { return a.n.toLowerCase() === want; });
+            if (acc) {
+                const out = { acc: acc.n };
+                const cm = t.match(/\b(tan|beige|pink|mustard|brown)\b/);
+                if (cm) out.colour = cm[1];
+                return out;
+            }
+        }
         let colour, size;
         t = t.replace(/\b(t-?shirts?|tees?|shirts?|size)\b/g, ' ');
         t = t.replace(/\b(black|blk|b)\b/, function () { colour = 'B'; return ' '; });
@@ -285,15 +295,13 @@
             return;
         }
 
-        document.title = p.name + ' – Pirara Kota';
+        document.title = 'Get inspired – Pirara Kota';
 
         const left = make('div', 'pp-left');
-        left.appendChild(photoBox(p.photo, p.name + ' wearing Pirara'));
+        left.appendChild(photoBox(p.photo, 'Wearing Pirara'));
 
         const right = make('div', 'pp-right');
-        right.appendChild(make('h1', '', p.name));
-        if (p.story) right.appendChild(make('p', 'pp-lead', p.story));
-        right.appendChild(make('h2', '', 'What ' + p.name.split(' ')[0] + ' is wearing'));
+        right.appendChild(make('h1', '', 'Get inspired'));
 
         const grid = make('div', 'pp-grid');
 
@@ -318,7 +326,15 @@
         }
 
         itemsFor(p).forEach(function (w) {
-            if (w.tee !== undefined) {
+            if (w.acc !== undefined) {
+                const acc = ACCESSORIES.find(function (x) { return x.n.toLowerCase() === String(w.acc).toLowerCase(); });
+                if (!acc) { console.warn('people.js: no accessory called "' + w.acc + '"'); return; }
+                let vi = 0;
+                if (w.colour) { const j = acc.v.findIndex(function (v) { return v.c === w.colour; }); if (j > -1) vi = j; }
+                const item = { n: acc.n, p: P.hat.p, w: 0, v: acc.v, k: 'hat' };
+                grid.appendChild(card('product.html?item=' + encodeURIComponent(JSON.stringify(item)),
+                    'photos/' + acc.v[vi].a, acc.n + (acc.v[vi].cn ? ' - ' + acc.v[vi].cn : ''), priceOf('hat'), w.size));
+            } else if (w.tee !== undefined) {
                 const t = TEES.find(function (x) { return x.n.toLowerCase() === String(w.tee).toLowerCase(); });
                 if (!t) { console.warn('people.js: no tee called "' + w.tee + '" in the TEES list'); return; }
                 let vi = 0;

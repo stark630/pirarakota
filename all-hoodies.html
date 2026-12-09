@@ -55,9 +55,30 @@
     <section class="shop all-acc">
         <h2>All<br><span>hoodies</span></h2>
 
-        <p class="none">Hoodies are coming soon.</p>
+        <div class="grid" id="all-grid"></div>
     </section>
 
+    <script src="product.js?v=20261209a"></script>
+    <script>
+        (function () {
+            const grid = document.getElementById('all-grid');
+            const price = P.hoodie;
+            // placeholders until the hoodie photos are added
+            for (let n = 1; n <= 4; n++) {
+                const fig = document.createElement('figure');
+                fig.className = 'card';
+                const ph = document.createElement('span');
+                ph.className = 'ph';
+                ph.textContent = 'Photo coming soon';
+                const cap = document.createElement('figcaption');
+                cap.innerHTML = '<span></span><b>R' + price.p + '</b>';
+                cap.firstChild.textContent = price.n + ' ' + n;
+                fig.appendChild(ph);
+                fig.appendChild(cap);
+                grid.appendChild(fig);
+            }
+        })();
+    </script>
     <script src="checkout.js?v=20261209a"></script>
     <script src="menu.js?v=20261209a"></script>
 </body>

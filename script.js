@@ -99,9 +99,16 @@ function makeCard(k, name, variants) {
         variants.forEach(function (v, i) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'v-' + v.c;
-            btn.textContent = v.c;
-            btn.setAttribute('aria-label', v.c === 'B' ? 'Black' : 'White');
+            if (v.hex) {
+                btn.className = 'v-x';
+                btn.style.background = v.hex;
+                btn.title = v.cn;
+                btn.setAttribute('aria-label', v.cn);
+            } else {
+                btn.className = 'v-' + v.c;
+                btn.textContent = v.c;
+                btn.setAttribute('aria-label', v.c === 'B' ? 'Black' : 'White');
+            }
             btn.onclick = function (e) { e.stopPropagation(); pick(i); };
             vs.appendChild(btn);
         });
@@ -190,13 +197,16 @@ if ($('cats')) {
     // Accessories (bucket hats, caps, sunglasses): real photos from the photos/ folder.
     // a = main photo, b = second photo (tap the card to flip to it)
     const ACCESSORIES = [
-        { n: 'Bucket hat - tan', v: [{ a: 'hat1.jpg' }] },
-        { n: 'Bucket hat - beige', v: [{ a: 'hat2.jpg' }] },
-        { n: 'Bucket hat - pink', v: [{ a: 'hat3.jpg' }] },
-        { n: 'Suede cap - mustard', v: [{ a: 'cap1-front.jpg', b: 'cap1-side.jpg' }] },
-        { n: 'Suede cap - brown', v: [{ a: 'cap2.jpg' }] },
+        { n: 'Bucket hat', v: [
+            { c: 'tan', cn: 'Tan', hex: '#d9bf9b', a: 'hat1.jpg' },
+            { c: 'beige', cn: 'Beige', hex: '#eadbb8', a: 'hat2.jpg' },
+            { c: 'pink', cn: 'Pink', hex: '#dba5a2', a: 'hat3.jpg' }] },
+        { n: 'Suede cap', v: [
+            { c: 'mustard', cn: 'Mustard', hex: '#d9a21b', a: 'cap1-front.jpg', b: 'cap1-side.jpg' },
+            { c: 'brown', cn: 'Brown', hex: '#a9582f', a: 'cap2.jpg' }] },
         { n: 'Sunglasses', v: [{ a: 'sunglasses1.jpg' }] }
     ];
+
     ACCESSORIES.forEach(function (a) {
         $('grid-hat').appendChild(makeCard('hat', a.n, a.v));
     });

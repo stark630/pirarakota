@@ -120,9 +120,16 @@
                     variants.forEach(function (v, i) {
                         const btn = document.createElement('button');
                         btn.type = 'button';
-                        btn.className = 'v-' + v.c;
-                        btn.textContent = v.c;
-                        btn.setAttribute('aria-label', v.c === 'B' ? 'Black' : 'White');
+                        if (v.hex) {
+                            btn.className = 'v-x';
+                            btn.style.background = v.hex;
+                            btn.title = v.cn;
+                            btn.setAttribute('aria-label', v.cn);
+                        } else {
+                            btn.className = 'v-' + v.c;
+                            btn.textContent = v.c;
+                            btn.setAttribute('aria-label', v.c === 'B' ? 'Black' : 'White');
+                        }
                         btn.onclick = function (e) { e.stopPropagation(); pick(i); };
                         vs.appendChild(btn);
                     });
@@ -135,7 +142,7 @@
                     location.href = 'product.html?item=' + encodeURIComponent(JSON.stringify(item));
                 };
 
-                const colours = variants.map(function (v) { return v.c === 'B' ? 'black' : v.c === 'W' ? 'white' : ''; }).join(' ');
+                const colours = variants.map(function (v) { return v.cn ? v.cn.toLowerCase() : v.c === 'B' ? 'black' : v.c === 'W' ? 'white' : ''; }).join(' ');
                 return { el: fig, key: norm(name + ' ' + colours) };
             }
 

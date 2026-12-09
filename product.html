@@ -193,6 +193,7 @@
             if (!item || !item.v || !item.v.length) {location.replace('index.html#tees'); return;}
 
             const isTee = !item.k || item.k === 'tee';
+            function cname(v) { return v.cn || (v.c === 'B' ? 'Black' : 'White'); }
             let vi = 0, size = isTee ? '' : 'One size';
             const name = item.n || (isTee ? 'Pirara tee' : 'Pirara');
 
@@ -215,12 +216,12 @@
             }
 
             // colour buttons, only when the tee comes in more than one colour
-            if (isTee && item.v.length > 1) {
+            if (item.v.length > 1) {
                 item.v.forEach(function (v, i) {
                     const b = document.createElement('button');
                     b.type = 'button';
                     b.className = 'tab';
-                    b.textContent = v.c === 'B' ? 'Black' : 'White';
+                    b.textContent = cname(v);
                     b.setAttribute('aria-pressed', i === vi);
                     b.onclick = function () {
                         vi = i;
@@ -258,7 +259,7 @@
                 if (!size) {$('p-msg').textContent = 'Please choose a size first.'; return;}
                 if (!window.pirara) {$('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return;}
 
-                const colour = isTee && item.v.length > 1 ? (item.v[vi].c === 'B' ? 'Black' : 'White') : '';
+                const colour = item.v.length > 1 ? cname(item.v[vi]) : '';
                 const id = ((isTee ? 'tee-' : item.k + '-') + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const label = name + ' (' + size + (colour ? ', ' + colour : '') + ')';
 
