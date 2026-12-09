@@ -1203,7 +1203,6 @@
         overlay.style.bottom = 'auto';
         overlay.style.top = vv.offsetTop + 'px';
         overlay.style.height = vv.height + 'px';
-        overlay.style.setProperty('--co-vh', (vv.height / 100) + 'px');
     }
 
     if (window.visualViewport) {
@@ -1222,3 +1221,4 @@
     }
 
 })();
+s
