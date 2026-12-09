@@ -136,6 +136,21 @@ if ($('cats')) {
         const more = document.createElement('a');
         more.href = 'all-tees.html';
         more.className = 'more-btn';
+        // the button's own styling lives here, so it looks right even if style.css is an older copy
+        if (!document.getElementById('more-btn-style')) {
+            const st = document.createElement('style');
+            st.id = 'more-btn-style';
+            st.textContent =
+                '.more-btn{display:block;width:max-content;max-width:100%;margin:22px auto 0;padding:14px 32px;background:#c7d236;color:#000;' +
+                'border:2px solid #0a0a0a;border-radius:999px;font:inherit;font-size:15px;line-height:1.2;text-align:center;text-decoration:none;' +
+                'text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
+                '.more-btn:visited{color:#000}' +
+                '.more-btn:hover,.more-btn:focus-visible{background:#0a0a0a;color:#c7d236;outline:none}' +
+                '.more-btn:active{transform:scale(.96)}' +
+                '.more-btn.is-side{position:absolute;display:inline-block;width:auto;margin:0}' +
+                '@media (max-width:600px){.more-btn{font-size:14px;padding:12px 28px}}';
+            document.head.appendChild(st);
+        }
         more.textContent = 'See all';
 
         // Wide screens: a button in the empty space to the right of the tees, centred beside the rows.
@@ -298,7 +313,12 @@ if (typeof THREE !== 'undefined') {
             const scale = Math.min(limit(fit.rh, roomW), limit(fit.hh / 2, roomH)) * .95;
             const centerY = (h / 2 - (top + Math.max(top + 140, bottom)) / 2) / unit;   // where the middle should sit
             G.scale.setScalar(scale);
-            G.position.set(0, centerY - fit.cy * scale, 0);
+            // nudge the model up a little, but never so far that it reaches the Tees / Hoodies / Bucket hats buttons
+            const midPx = (top + Math.max(top + 140, bottom)) / 2;
+            const halfPx = (fit.hh / 2) * scale * unit * 1.12;   // half the model's height on screen (with a safety margin)
+            const slack = (midPx - halfPx) - top;                 // free space between the buttons and the model
+            const lift = Math.max(0, Math.min(slack - 14, 56));   // pixels to move it up
+            G.position.set(0, centerY + lift / unit - fit.cy * scale, 0);
         }
     }
     addEventListener('resize', resize);

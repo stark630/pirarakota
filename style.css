@@ -89,6 +89,7 @@ header {
     display: block
 }
 
+/* small number on the bag icon */
 #bagCount {
     position: absolute;
     top: -6px;
@@ -547,6 +548,8 @@ h1::before {
 }
 
 
+
+/* colour buttons (B / W) on tee cards */
 .card .vs {
     position: absolute;
     top: 10px;
@@ -641,6 +644,7 @@ h1::before {
     }
 }
 
+/* flip button (phones): shows the other side of the tee */
 .card .flip {
     display: none;
     position: absolute;
@@ -677,6 +681,7 @@ h1::before {
     }
 }
 
+/* social icons */
 .social a svg {
     width: 22px;
     height: 22px;
@@ -688,6 +693,7 @@ h1::before {
     color: #000
 }
 
+/* ---------- category tiles: photos, hover, outlined heading ---------- */
 .shop h2 span {
     display: block;
     color: transparent;
@@ -713,6 +719,7 @@ h1::before {
     transition: transform .6s cubic-bezier(.2, .8, .2, 1), filter .4s
 }
 
+/* dark fade at the bottom so the white label is easy to read */
 .tile::after {
     content: "";
     position: absolute;
@@ -771,6 +778,7 @@ h1::before {
     transform: none
 }
 
+/* tile waiting for its photo (hoodies) */
 .tile.is-empty {
     background: #0c0d06;
     border-style: dashed
@@ -786,8 +794,8 @@ h1::before {
     color: var(--mute)
 }
 
-@media (hover: none),
-(max-width: 900px) {
+/* phones and touch screens: no hover, so show the arrow and use a press effect */
+@media (hover: none), (max-width: 900px) {
     .tile .arr {
         opacity: 1;
         transform: none
@@ -822,14 +830,15 @@ h1::before {
     }
 }
 
+/* ---------- phones: each category is a sideways swipe, 1.5 items visible ---------- */
 @media (max-width: 600px) {
     .cat .grid {
-        --cw: calc(100vw - 28px);
+        --cw: calc(100vw - 28px);              /* row width = screen minus the side padding */
         --gap: 12px;
         display: grid;
         grid-template-columns: none;
         grid-auto-flow: column;
-        grid-auto-columns: calc((var(--cw) - var(--gap)) / 1.5);
+        grid-auto-columns: calc((var(--cw) - var(--gap)) / 1.5);   /* 1 card + gap + half a card = row */
         gap: var(--gap);
         max-width: none;
         max-height: none;
@@ -876,10 +885,14 @@ h1::before {
 }
 
 
+/* =====================================================================
+   LIGHT THEME: cream background (the logo's colour) with black text.
+   To go back to the dark theme, delete everything from here to the end.
+   ===================================================================== */
 :root {
     --bg: #f4f0e8;
     --ink: #0a0a0a;
-    --bone: #0a0a0a;
+    --bone: #0a0a0a;      /* main text colour (was white) */
     --mute: #5d5a53;
     --line: #cfc9ba;
     color-scheme: light
@@ -890,9 +903,9 @@ body {
     color: var(--ink)
 }
 
+/* the logo watermark: white of the inverted picture disappears, only the black logo is left */
 .bg {
-    mix-blend-mode
-    : multiply;
+    mix-blend-mode: multiply;
     opacity: .16
 }
 
@@ -937,6 +950,7 @@ button:focus-visible {
     border-color: #b9b3a2
 }
 
+/* tiles: label sits on the dark photo fade, so it stays white */
 .tile {
     border-color: var(--ink);
     color: #fff;
@@ -1024,6 +1038,7 @@ button:focus-visible {
     }
 }
 
+/* light theme touch-ups for the category tiles */
 .tile.is-empty::after {
     display: none
 }
@@ -1039,13 +1054,9 @@ button:focus-visible {
 }
 
 
-.grid .card.is-more {
-    display: none
-}
-
-.grid.show-all .card.is-more {
-    display: grid
-}
+/* ---- "Show more" tees ---- */
+.grid .card.is-more { display: none }
+.grid.show-all .card.is-more { display: grid }
 
 .more-card {
     position: relative;
@@ -1066,34 +1077,37 @@ button:focus-visible {
     transition: transform .2s
 }
 
-.more-card:hover,
-.more-card:focus-visible {
-    transform: translateY(-3px);
-    outline: none
-}
+.more-card:hover, .more-card:focus-visible { transform: translateY(-3px); outline: none }
+.more-card:active { transform: scale(.97) }
+.more-card .mc-plus { font-size: clamp(40px, 7vw, 64px); line-height: 1 }
+.more-card .mc-t { font-size: clamp(18px, 3vw, 24px) }
+.more-card .mc-s { font-family: Arial, sans-serif; font-size: 12px; text-transform: none; opacity: .75 }
 
-.more-card:active {
-    transform: scale(.97)
-}
+@media (prefers-reduced-motion: reduce) { .more-card { transition: none } }
 
-.more-card .mc-plus {
-    font-size: clamp(40px, 7vw, 64px);
-    line-height: 1
-}
 
-.more-card .mc-t {
-    font-size: clamp(18px, 3vw, 24px)
-}
 
-.more-card .mc-s {
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    text-transform: none;
-    opacity: .75
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .more-card {
-        transition: none
-    }
+/* ---- phones: smaller, easier-to-read text and bigger tap areas ---- */
+@media (max-width: 600px) {
+    body { -webkit-text-size-adjust: 100% }
+    .logo { font-size: 17px }
+    h1 { font-size: clamp(34px, 11vw, 46px) }
+    h1 span { -webkit-text-stroke-width: 1.5px }
+    #name { font-size: 15px }
+    #price { font-size: 22px }
+    .tab { font-size: 13px }
+    .shop h2 { font-size: clamp(26px, 8vw, 34px); margin-bottom: 22px }
+    .shop p, .info p.about { font-size: 14px }
+    .tile { font-size: 20px }
+    .tile .n { font-size: 12px }
+    .tile .arr { font-size: 22px }
+    .info h3 { font-size: 20px }
+    .info h4 { font-size: 11px }
+    .info a { font-size: 14px; padding: 8px 0 }
+    .back { font-size: 13px }
+    footer { font-size: 11px }
+    .legal { padding: 16px 18px 64px }
+    .legal h1 { font-size: clamp(26px, 8vw, 34px); margin-bottom: 16px }
+    .legal h2 { font-size: 17px }
+    .legal p, .legal li { font-size: 14px }
 }
