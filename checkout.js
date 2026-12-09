@@ -885,7 +885,15 @@
                 return loadScript(base + 'firebase-firestore-compat.js');
             })
             .then(function () {
+                return loadScript(base + 'firebase-functions-compat.js');
+            })
+            .then(function () {
                 return loadScript('db.js?v=20261209a');
+            })
+            .then(function () {
+                if (!window.pkdb) {
+                    throw new Error('The order service did not load');
+                }
             });
     }
 
