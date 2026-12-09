@@ -438,9 +438,15 @@
                                     <h3 class="co-status-title" id="co-status-title"></h3>
                                     <p class="co-status-text" id="co-status-text"></p>
 
-                                    <button type="button" class="co-btn co-btn-primary" id="co-done" data-action="done" hidden>
-                                        Back to shop
-                                    </button>
+                                    <div class="co-status-actions">
+                                        <button type="button" class="co-btn co-btn-ghost" id="co-done" data-action="done" hidden>
+                                            Back to shop
+                                        </button>
+
+                                        <button type="button" class="co-btn co-btn-primary" id="co-track" data-action="track" hidden>
+                                            Track order
+                                        </button>
+                                    </div>
                                 </div>
 
                             </div>
@@ -979,6 +985,7 @@
         );
 
         el('co-done').hidden = true;
+        el('co-track').hidden = true;
     }
 
     function showSuccess(result, total) {
@@ -1003,8 +1010,10 @@
 
         setStatus(checkIcon, 'Payment Successful!', message);
 
+        state.lastOrderNumber = result.orderNumber;
+        el('co-track').hidden = false;
         el('co-done').hidden = false;
-        el('co-done').focus();
+        el('co-track').focus();
 
         // The order is done, so empty the bag
         state.cart = [];
@@ -1114,10 +1123,33 @@
         if (action === 'minus')       changeQuantity(id, -1);
         if (action === 'remove')      removeItem(id);
 
+        if (action === 'track') {
+            goToTracking();
+        }
+
         if (action === 'done') {
             closeCheckout();
             goToStep(1);
         }
+    }
+
+    // Copies the order number, then opens the track page with it already filled in
+    function goToTracking() {
+
+        const number = state.lastOrderNumber;
+
+        if (!number) {
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(number).catch(function () { });
+            }
+        } catch (e) { }
+
+        // track.html reads ?order=... and fills the box and looks the order up
+        location.href = 'track.html?order=' + encodeURIComponent(number);
     }
 
     function handleKey(event) {

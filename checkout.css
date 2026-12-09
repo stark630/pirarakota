@@ -978,3 +978,24 @@
     height: 52px;
     padding: 0
 }
+
+/* Back to shop (left) and Track order (right) on the success screen */
+.co-status-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px
+}
+
+.co-status-actions .co-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding-left: 12px;
+    padding-right: 12px
+}
+
+.co-status-actions .co-btn[hidden] { display: none }
