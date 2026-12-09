@@ -182,11 +182,23 @@ if ($('cats')) {
         window.addEventListener('load', placeMore);
     }
 
-    // Hoodies and hats: placeholders until their photos are added
-    ['hoodie', 'hat'].forEach(function (k) {
-        for (let n = 1; n <= 4; n++) {
-            $('grid-' + k).appendChild(makeCard(k, P[k].n + ' ' + n, [{ a: 'none' }]));
-        }
+    // Hoodies: placeholders until their photos are added
+    for (let n = 1; n <= 4; n++) {
+        $('grid-hoodie').appendChild(makeCard('hoodie', P.hoodie.n + ' ' + n, [{ a: 'none' }]));
+    }
+
+    // Accessories (bucket hats, caps, sunglasses): real photos from the photos/ folder.
+    // a = main photo, b = second photo (tap the card to flip to it)
+    const ACCESSORIES = [
+        { n: 'Bucket hat - tan', v: [{ a: 'hat1.jpg' }] },
+        { n: 'Bucket hat - beige', v: [{ a: 'hat2.jpg' }] },
+        { n: 'Bucket hat - pink', v: [{ a: 'hat3.jpg' }] },
+        { n: 'Suede cap - mustard', v: [{ a: 'cap1-front.jpg', b: 'cap1-side.jpg' }] },
+        { n: 'Suede cap - brown', v: [{ a: 'cap2.jpg' }] },
+        { n: 'Sunglasses', v: [{ a: 'sunglasses1.jpg' }] }
+    ];
+    ACCESSORIES.forEach(function (a) {
+        $('grid-hat').appendChild(makeCard('hat', a.n, a.v));
     });
 }
 
