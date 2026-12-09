@@ -1184,8 +1184,26 @@ header .back:focus-visible {
 
     .cat .card figcaption { font-size: 15px; padding: 36px 12px 12px }
 
-    /* "See all tees" page: 2 small cards per row (was) -> 1 big card per row */
-    .grid { grid-template-columns: 1fr; gap: 14px }
-    .card figcaption { font-size: 15px; padding: 36px 12px 12px; flex-direction: row }
+    /* "See all tees" page: 2 cards per row, taller (not wider), so the screen shows
+       2 full rows and at least half of the 3rd. Make the number after "/" smaller
+       for taller cards, bigger for shorter ones. */
+    .shop.all-tees .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px
+    }
+
+    .shop.all-tees .grid figure {
+        aspect-ratio: auto;
+        height: clamp(240px, calc((100vh - 150px) / 2.5), 340px);
+        height: clamp(240px, calc((100svh - 150px) / 2.5), 340px)
+    }
+
+    .shop.all-tees .card figcaption {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 13px;
+        padding: 32px 10px 10px
+    }
+
     .card .vs button { width: 30px; height: 30px; font-size: 11px }
 }
