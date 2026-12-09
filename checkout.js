@@ -10,7 +10,7 @@
         demoMode:         true,    
         processingMs:     2800,    
         storageKey:       'pirara-bag',
-        saveOrders:       true
+        saveOrders:       true     // saves orders in Firebase (see db.js)
 
     };
 
@@ -880,10 +880,7 @@
 
         return loadScript(base + 'firebase-app-compat.js')
             .then(function () {
-                return Promise.all([
-                    loadScript(base + 'firebase-firestore-compat.js'),
-                    loadScript(base + 'firebase-functions-compat.js')
-                ]);
+                return loadScript(base + 'firebase-firestore-compat.js');
             })
             .then(function () {
                 return loadScript('db.js?v=20261209a');
@@ -1018,12 +1015,21 @@
         clearPaymentForm();
     }
 
-    function showFailure() {
+    function showFailure(error) {
 
         el('co-pay-layout').classList.remove('is-result');
         el('co-card').classList.remove('is-processing');
+        el('co-pay-button').disabled = false;
 
-        el('co-pay-error').textContent = 'Something went wrong. Please try again.';
+        // The reason in brackets helps us fix problems; it can be removed later
+        const reason = error ? (error.code || error.message || '') : '';
+
+        if (error && window.console) {
+            console.error('Order could not be saved:', error);
+        }
+
+        el('co-pay-error').textContent = 'Something went wrong. Please try again.' +
+            (reason ? ' (' + String(reason).slice(0, 120) + ')' : '');
     }
 
     async function handlePayment(event) {
@@ -1051,7 +1057,7 @@
             showSuccess(result, totals.total);
         }
         catch (error) {
-            showFailure();
+            showFailure(error);
         }
 
         state.isPaying = false;

@@ -814,3 +814,79 @@
     .co-status-title { font-size: 17px }
     .co-panel { padding: 22px 16px 26px }
 }
+
+
+/* ---- phones: keep the card pinned at the top while the details are filled in ---- */
+.co-window {
+    overflow: hidden;
+    overflow: clip;            /* clips the rounded corners without breaking "sticky" */
+}
+
+@media (max-width: 760px) {
+
+    /* a plain block (not a grid) so the card can stay pinned beside the whole form */
+    .co-pay-layout {
+        display: block;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-col {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        margin: 0 -16px 18px;
+        padding: 10px 16px 12px;
+        background: var(--co-panel);
+        border-bottom: 1px solid var(--co-line);
+        box-shadow: 0 8px 14px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .co-pay-layout:not(.is-result) .co-scene {
+        max-width: 250px;
+    }
+
+    /* a smaller card so there is room left for the form */
+    .co-pay-layout:not(.is-result) .co-face {
+        padding: 14px 16px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-face-back {
+        padding: 0;
+    }
+
+    .co-pay-layout:not(.is-result) .co-chip {
+        width: 36px;
+        height: 28px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-tier {
+        font-size: 9px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-number {
+        font-size: 13.5px;
+        letter-spacing: 0.1em;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-label {
+        font-size: 7px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-value {
+        font-size: 11px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-brand {
+        font-size: 14px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-stripe {
+        height: 32px;
+        margin-top: 18px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-signature {
+        height: 28px;
+        margin: 14px 14px 0;
+        font-size: 12px;
+    }
+}
