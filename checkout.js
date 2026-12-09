@@ -878,10 +878,7 @@
             return Promise.resolve();
         }
 
-        return loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')
-            .then(function () {
-                return loadScript('db.js?v=20261209b');
-            })
+        return loadScript('db.js?v=20261209c')
             .then(function () {
                 if (!window.pkdb) {
                     throw new Error('The order service did not load');
