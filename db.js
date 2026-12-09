@@ -1,40 +1,35 @@
-// db.js - talks to Firebase. In each page that needs it (checkout pages and track.html),
-// add these lines BEFORE checkout.js / the track script:
+// db.js - talks to Supabase. Load it AFTER the supabase-js script:
 //
-//   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-//   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-//   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-//   <script src="db.js?v=1"></script>
+//   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+//   <script src="db.js?v=20261209b"></script>
 //
-// Paste your web app config from Firebase console > Project settings > Your apps.
-// These values are safe to publish (the security rules protect the data).
+// Paste your Project URL and the "anon" / publishable key from
+// Supabase > Project Settings > API. These two are safe to publish:
+// the database rules (see supabase-setup.sql) protect the data.
+// NEVER paste the "service_role" key here.
 
 (function () {
     'use strict';
 
-    const firebaseConfig = {
-        apiKey: 'AIzaSyBXjob5z8nn32R3VB9YDuOFKWvKpAuqtAQ',
-        authDomain: 'pirarakota.firebaseapp.com',
-        projectId: 'pirarakota',
-        appId: '1:764376674715:web:ab2973ae67dfb30a41713e'
-    };
+    const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
+    const SUPABASE_KEY = 'YOUR-ANON-PUBLIC-KEY';
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    const placeOrderFn = firebase.app().functions('europe-west1').httpsCallable('placeOrder');
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // customer: { name, email, phone, street, city, postal, province }
     // items:    [{ category: 'tee', name: 'chelete', size: 'M', colour: 'Black', qty: 1 }]
     // Returns the order number, e.g. 'PK-123456'
     async function placeOrder(customer, items) {
-        const res = await placeOrderFn({ customer: customer, items: items });
-        return res.data.orderNumber;
+        const res = await sb.rpc('place_order', { p_customer: customer, p_items: items });
+        if (res.error) { throw new Error(res.error.message); }
+        return res.data;
     }
 
     // Returns { status, date, courier, tracking, note } or null if not found
     async function trackOrder(orderNumber) {
-        const snap = await db.collection('tracking').doc(String(orderNumber).trim().toUpperCase()).get();
-        return snap.exists ? snap.data() : null;
+        const res = await sb.rpc('track_order', { p_order: String(orderNumber).trim().toUpperCase() });
+        if (res.error) { throw new Error(res.error.message); }
+        return res.data || null;
     }
 
     window.pkdb = { placeOrder: placeOrder, trackOrder: trackOrder };

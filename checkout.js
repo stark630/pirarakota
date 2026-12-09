@@ -10,7 +10,7 @@
         demoMode:         true,    
         processingMs:     2800,    
         storageKey:       'pirara-bag',
-        saveOrders:       true     // saves orders in Firebase (see db.js)
+        saveOrders:       true     // saves orders in Supabase (see db.js)
 
     };
 
@@ -871,24 +871,16 @@
         });
     }
 
-    // Loads Firebase and db.js only when an order is actually being saved
+    // Loads Supabase and db.js only when an order is actually being saved
     function loadDb() {
 
         if (window.pkdb) {
             return Promise.resolve();
         }
 
-        const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
-
-        return loadScript(base + 'firebase-app-compat.js')
+        return loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')
             .then(function () {
-                return loadScript(base + 'firebase-firestore-compat.js');
-            })
-            .then(function () {
-                return loadScript(base + 'firebase-functions-compat.js');
-            })
-            .then(function () {
-                return loadScript('db.js?v=20261209a');
+                return loadScript('db.js?v=20261209b');
             })
             .then(function () {
                 if (!window.pkdb) {
@@ -909,7 +901,7 @@
             from this page.
         */
 
-        // Save the order in Firebase (prices are re-checked on the server)
+        // Save the order in Supabase (prices are re-checked on the server)
         if (SETTINGS.saveOrders) {
 
             return loadDb()
@@ -1221,4 +1213,3 @@
     }
 
 })();
-s
