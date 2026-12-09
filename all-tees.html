@@ -27,14 +27,12 @@
             text-transform: uppercase; cursor: pointer
         }
         .search button:active { transform: scale(.96) }
-        .all-tees .count { margin: 0 0 22px; font-size: 14px; max-width: none }
         .all-tees .none { margin: 8px 0; font-size: 16px; color: var(--ink) }
 
         @media (max-width: 600px) {
             .search { margin-bottom: 10px }
             .search input { padding: 11px 16px }
             .search button { padding: 0 16px; font-size: 13px }
-            .all-tees .count { font-size: 13px; margin-bottom: 16px }
         }
     </style>
 </head>
@@ -62,7 +60,6 @@
                 enterkeyhint="search">
             <button type="submit">Search</button>
         </form>
-        <p class="count" id="s-count" role="status"></p>
 
         <div class="grid" id="all-grid"></div>
         <p class="none" id="s-none" hidden>No tees found. Try a different word.</p>
@@ -155,9 +152,6 @@
                     if (ok) shown++;
                 });
                 $('s-none').hidden = shown !== 0;
-                $('s-count').textContent = words.length
-                    ? shown + ' of ' + cards.length + ' tees'
-                    : cards.length + ' tees';
             }
 
             $('s-input').addEventListener('input', filter);

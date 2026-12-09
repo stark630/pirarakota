@@ -307,7 +307,7 @@
             price.innerHTML = priceHtml;
             info.appendChild(price);
             if (size) info.appendChild(make('small', '', 'Worn in size ' + size));
-            info.appendChild(make('em', '', 'Shop this →'));
+            info.appendChild(make('em', '', 'Shop this'));
             a.appendChild(info);
             return a;
         }

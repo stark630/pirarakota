@@ -110,8 +110,8 @@ function makeCard(k, name, variants) {
 
     pick(0);
     fig.onclick = function () {
-        if (k !== 'tee') { fig.classList.toggle('on'); return; }
-        const item = { n: name, p: P[k].p, w: P[k].was || 0, v: variants };
+        if (k !== 'tee' && k !== 'hat') { fig.classList.toggle('on'); return; }
+        const item = { n: name, p: P[k].p, w: P[k].was || 0, v: variants, k: k };
         location.href = 'product.html?item=' + encodeURIComponent(JSON.stringify(item));
     };
     return fig;
@@ -130,11 +130,11 @@ if ($('cats')) {
         if (i >= TEES_AT_START) card.classList.add('is-more');
         $('grid-tee').appendChild(card);
     });
-    if (TEES.length > TEES_AT_START) {
-        const grid = $('grid-tee');
+    // "See all" button for a category: beside the cards on wide screens, under them on narrow ones
+    function addSeeAll(grid, href) {
         const section = grid.parentNode;
         const more = document.createElement('a');
-        more.href = 'all-tees.html';
+        more.href = href;
         more.className = 'more-btn';
         // the button's own styling lives here, so it looks right even if style.css is an older copy
         if (!document.getElementById('more-btn-style')) {
@@ -200,6 +200,10 @@ if ($('cats')) {
     ACCESSORIES.forEach(function (a) {
         $('grid-hat').appendChild(makeCard('hat', a.n, a.v));
     });
+
+    addSeeAll($('grid-tee'), 'all-tees.html');
+    addSeeAll($('grid-hoodie'), 'all-hoodies.html');
+    addSeeAll($('grid-hat'), 'all-accessories.html');
 }
 
 // 3D part

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>All hoodies – Pirara Kota</title>
+    <link rel="stylesheet" href="style.css?v=20261209a">
+    <link rel="stylesheet" href="checkout.css?v=20261209b">
+    <link rel="stylesheet" href="menu.css?v=20261209a">
+    <style>
+        .back { pointer-events: auto }
+        .all-acc { min-height: 80vh }
+        .all-acc .grid { max-width: 1200px }
+
+        .search { display: flex; gap: 10px; max-width: 520px; margin: 0 0 14px }
+        .search input {
+            flex: 1 1 auto; min-width: 0; padding: 13px 18px;
+            background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px;
+            font-family: Arial, sans-serif; font-size: 16px
+        }
+        .search input::placeholder { color: var(--mute) }
+        .search input:focus { outline: none; box-shadow: 0 0 0 3px rgba(199, 210, 54, .7) }
+        .search button {
+            flex: 0 0 auto; padding: 0 22px; background: var(--gold); color: #000;
+            border: 2px solid var(--ink); border-radius: 999px; font: inherit; font-size: 14px;
+            text-transform: uppercase; cursor: pointer
+        }
+        .search button:active { transform: scale(.96) }
+        .all-acc .none { margin: 8px 0; font-size: 16px; color: var(--ink) }
+
+        @media (max-width: 600px) {
+            .search { margin-bottom: 10px }
+            .search input { padding: 11px 16px }
+            .search button { padding: 0 16px; font-size: 13px }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">Pirara Kota</div>
+        <a class="back" href="index.html#hoodies">← Back to shop</a>
+        <button id="bag" aria-live="polite" aria-label="Bag">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span id="bagCount" hidden>0</span>
+        </button>
+    </header>
+
+    <section class="shop all-acc">
+        <h2>All<br><span>hoodies</span></h2>
+
+        <p class="none">Hoodies are coming soon.</p>
+    </section>
+
+    <script src="checkout.js?v=20261209a"></script>
+    <script src="menu.js?v=20261209a"></script>
+</body>
+
+</html>

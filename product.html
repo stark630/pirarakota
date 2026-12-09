@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,35 +8,139 @@
     <link rel="stylesheet" href="style.css?v=20261209a">
     <link rel="stylesheet" href="checkout.css?v=20261209b">
     <style>
-        .back { pointer-events: auto }
-        .product { position: relative; z-index: 3; max-width: 1000px; margin: 0 auto; padding: 24px 24px 90px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start }
-        .product .photos { display: grid; gap: 12px }
-        .product .photos img { width: 100%; display: block; border-radius: 10px; background: #e7e2d6 }
-        .product h1 { font-size: clamp(28px, 6vw, 48px); line-height: 1; margin: 0 0 12px; text-transform: uppercase }
-        .product #p-price { font-size: 28px; color: var(--ink); margin-bottom: 14px }
-        .product #p-price s { color: var(--mute); font-size: .7em }
-        .product p, .product li { font-family: Arial, sans-serif; line-height: 1.6; color: var(--bone) }
-        .product h2 { font-size: 14px; color: var(--mute); text-transform: uppercase; margin: 24px 0 8px }
-        .product ul { padding-left: 20px; margin: 0 }
-        .product a { color: var(--ink); text-decoration: underline }
-        #add-to-bag { font: inherit; cursor: pointer; background: var(--red); color: #000; border: 0; border-radius: 6px; padding: 14px 28px; font-size: 16px; margin-top: 24px; pointer-events: auto }
-        #add-to-bag:active { transform: scale(.96) }
-        #p-msg { font-family: Arial, sans-serif; min-height: 1.4em; margin: 10px 0 0; color: var(--ink); font-weight: bold }
+        .back {
+            pointer-events: auto
+        }
+
+        .product {
+            position: relative;
+            z-index: 3;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px 24px 90px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            align-items: start
+        }
+
+        .product .photos {
+            display: grid;
+            gap: 12px
+        }
+
+        .product .photos img {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+            background: #e7e2d6
+        }
+
+        .product h1 {
+            font-size: clamp(28px, 6vw, 48px);
+            line-height: 1;
+            margin: 0 0 12px;
+            text-transform: uppercase
+        }
+
+        .product #p-price {
+            font-size: 28px;
+            color: var(--ink);
+            margin-bottom: 14px
+        }
+
+        .product #p-price s {
+            color: var(--mute);
+            font-size: .7em
+        }
+
+        .product p,
+        .product li {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--bone)
+        }
+
+        .product h2 {
+            font-size: 14px;
+            color: var(--mute);
+            text-transform: uppercase;
+            margin: 24px 0 8px
+        }
+
+        .product ul {
+            padding-left: 20px;
+            margin: 0
+        }
+
+        .product a {
+            color: var(--ink);
+            text-decoration: underline
+        }
+
+        #add-to-bag {
+            font: inherit;
+            cursor: pointer;
+            background: var(--red);
+            color: #000;
+            border: 0;
+            border-radius: 6px;
+            padding: 14px 28px;
+            font-size: 16px;
+            margin-top: 24px;
+            pointer-events: auto
+        }
+
+        #add-to-bag:active {
+            transform: scale(.96)
+        }
+
+        #p-msg {
+            font-family: Arial, sans-serif;
+            min-height: 1.4em;
+            margin: 10px 0 0;
+            color: var(--ink);
+            font-weight: bold
+        }
+
         @media (max-width: 600px) {
-            .product { padding: 16px 16px 70px; gap: 22px }
-            .product h1 { font-size: clamp(24px, 7vw, 30px) }
-            .product #p-price { font-size: 22px }
-            .product p, .product li { font-size: 14px }
-            .product h2 { font-size: 12px; margin: 20px 0 8px }
-            #add-to-bag { width: 100%; font-size: 15px; padding: 14px 20px }
+            .product {
+                padding: 16px 16px 70px;
+                gap: 22px
+            }
+
+            .product h1 {
+                font-size: clamp(24px, 7vw, 30px)
+            }
+
+            .product #p-price {
+                font-size: 22px
+            }
+
+            .product p,
+            .product li {
+                font-size: 14px
+            }
+
+            .product h2 {
+                font-size: 12px;
+                margin: 20px 0 8px
+            }
+
+            #add-to-bag {
+                width: 100%;
+                font-size: 15px;
+                padding: 14px 20px
+            }
         }
     </style>
     <link rel="stylesheet" href="menu.css?v=20261209a">
 </head>
+
 <body>
     <header>
         <div class="logo">Pirara Kota</div>
-        <a class="back" href="index.html#tees">← Back to shop</a>
+        <a class="back" href="index.html#tees" id="back-link">← Back to shop</a>
         <button id="bag" aria-live="polite" aria-label="Bag">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -84,16 +189,17 @@
 
             // the shop page sends the tee's details in the link
             let item = null;
-            try { item = JSON.parse(new URLSearchParams(location.search).get('item')); } catch (e) { }
-            if (!item || !item.v || !item.v.length) { location.replace('index.html#tees'); return; }
+            try {item = JSON.parse(new URLSearchParams(location.search).get('item'));} catch (e) { }
+            if (!item || !item.v || !item.v.length) {location.replace('index.html#tees'); return;}
 
-            let vi = 0, size = '';
-            const name = item.n || 'Pirara tee';
+            const isTee = !item.k || item.k === 'tee';
+            let vi = 0, size = isTee ? '' : 'One size';
+            const name = item.n || (isTee ? 'Pirara tee' : 'Pirara');
 
             document.title = name + ' – Pirara Kota';
             $('p-name').textContent = name;
             $('p-price').innerHTML = (item.w ? '<s>R' + item.w + '</s> ' : '') + 'R' + item.p;
-            $('p-desc').textContent = DESCRIPTION;
+            $('p-desc').textContent = isTee ? DESCRIPTION : 'One size.';
 
             function showPhotos() {
                 const v = item.v[vi];
@@ -103,13 +209,13 @@
                     const img = document.createElement('img');
                     img.src = 'photos/' + file;
                     img.alt = name + (i ? ' back' : ' front');
-                    img.onerror = function () { img.remove(); };
+                    img.onerror = function () {img.remove();};
                     $('photos').appendChild(img);
                 });
             }
 
             // colour buttons, only when the tee comes in more than one colour
-            if (item.v.length > 1) {
+            if (isTee && item.v.length > 1) {
                 item.v.forEach(function (v, i) {
                     const b = document.createElement('button');
                     b.type = 'button';
@@ -129,8 +235,9 @@
                 $('colour-box').remove();
             }
 
-            // size buttons
-            SIZES.forEach(function (s) {
+            // size buttons (tees only; accessories are one size)
+            if (!isTee) { $('p-sizes').previousElementSibling.remove(); $('p-sizes').remove(); }
+            else SIZES.forEach(function (s) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'tab';
@@ -148,24 +255,26 @@
 
             // add to bag
             $('add-to-bag').onclick = function () {
-                if (!size) { $('p-msg').textContent = 'Please choose a size first.'; return; }
-                if (!window.pirara) { $('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return; }
+                if (!size) {$('p-msg').textContent = 'Please choose a size first.'; return;}
+                if (!window.pirara) {$('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return;}
 
-                const colour = item.v.length > 1 ? (item.v[vi].c === 'B' ? 'Black' : 'White') : '';
-                const id = ('tee-' + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                const colour = isTee && item.v.length > 1 ? (item.v[vi].c === 'B' ? 'Black' : 'White') : '';
+                const id = ((isTee ? 'tee-' : item.k + '-') + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const label = name + ' (' + size + (colour ? ', ' + colour : '') + ')';
 
-                window.pirara.addToBag({ id: id, name: label, price: item.p, category: 'tee', productName: name, size: size, colour: colour });
+                window.pirara.addToBag({id: id, name: label, price: item.p, category: isTee ? 'tee' : (item.k || 'hat'), productName: name, size: size, colour: colour});
 
                 $('p-msg').textContent = 'Added to your bag.';
                 $('add-to-bag').textContent = 'Added ✓';
-                setTimeout(function () { $('add-to-bag').textContent = 'Add to bag'; }, 1500);
+                setTimeout(function () {$('add-to-bag').textContent = 'Add to bag';}, 1500);
             };
 
+            if (!isTee) $('back-link').href = 'all-accessories.html';
             showPhotos();
         })();
     </script>
     <script src="checkout.js?v=20261209a"></script>
     <script src="menu.js?v=20261209a"></script>
 </body>
+
 </html>

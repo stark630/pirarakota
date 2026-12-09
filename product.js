@@ -23,3 +23,13 @@ const TEES = [
     { n: 'mkhwanazi x motjeka', v: [{ c: 'B', a: 'tee12-front_B.jpg' }, { c: 'W', a: 'tee12-front_W.jpg', b: 'tee12-back_W.jpg' }] },
     { n: 'thapelo di landile', v: [{ c: 'B', a: 'tee13-front_B.jpg', b: 'tee13-back_B.jpg' }, { c: 'W', a: 'tee13-front_W.jpg', b: 'tee13-back_W.jpg' }] }
 ];
+
+// Accessories (bucket hats, caps, sunglasses): n = name, v = photos (a = main, b = second)
+const ACCESSORIES = [
+    { n: 'Bucket hat - tan', v: [{ a: 'hat1.jpg' }] },
+    { n: 'Bucket hat - beige', v: [{ a: 'hat2.jpg' }] },
+    { n: 'Bucket hat - pink', v: [{ a: 'hat3.jpg' }] },
+    { n: 'Suede cap - mustard', v: [{ a: 'cap1-front.jpg', b: 'cap1-side.jpg' }] },
+    { n: 'Suede cap - brown', v: [{ a: 'cap2.jpg' }] },
+    { n: 'Sunglasses', v: [{ a: 'sunglasses1.jpg' }] }
+];
