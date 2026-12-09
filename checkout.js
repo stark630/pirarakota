@@ -412,7 +412,7 @@
                             </div>
 
                             <div class="co-actions">
-                                <button type="button" class="co-btn co-btn-ghost" data-action="to-bag">Back</button>
+                                <button type="button" class="co-btn co-btn-ghost co-btn-icon" data-action="to-bag" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                                 <button type="submit" class="co-btn co-btn-primary">Continue to payment</button>
                             </div>
 
@@ -495,7 +495,7 @@
                                 </form>
 
                                 <div class="co-actions">
-                                    <button type="button" class="co-btn co-btn-ghost" data-action="to-shipping">Back</button>
+                                    <button type="button" class="co-btn co-btn-ghost co-btn-icon" data-action="to-shipping" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                                 </div>
 
                             </div>

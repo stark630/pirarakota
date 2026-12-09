@@ -966,3 +966,15 @@
         font-size: 13px;
     }
 }
+
+
+/* Back buttons in checkout: arrow icon only */
+.co-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    padding: 0
+}

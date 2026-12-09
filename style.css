@@ -1111,3 +1111,81 @@ button:focus-visible {
     .legal h2 { font-size: 17px }
     .legal p, .legal li { font-size: 14px }
 }
+
+
+/* =====================================================================
+   BACK BUTTONS: the words are hidden and an arrow icon is shown instead.
+   Works on every page that has <a class="back">, no HTML changes needed.
+   (The text stays in the page for screen readers.)
+   ===================================================================== */
+header .back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin-right: 10px;
+    padding: 0;
+    font-size: 0;              /* hides the words */
+    line-height: 0;
+    text-decoration: none;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    pointer-events: auto
+}
+
+header .back::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat
+}
+
+header .back:hover,
+header .back:focus-visible {
+    background: var(--gold);
+    outline: none
+}
+
+@media (max-width: 600px) {
+    header .back { width: 40px; height: 40px; margin-right: 8px; font-size: 0 }
+    header .back::before { width: 20px; height: 20px }
+}
+
+
+/* =====================================================================
+   BIGGER CARDS
+   ===================================================================== */
+
+/* desktop / tablet: wider cards (was 240px). Raise the number for bigger still. */
+.grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    max-width: 1400px
+}
+
+.shop.all-tees .grid { max-width: 1400px }
+
+.card figcaption { font-size: 16px; padding: 44px 16px 14px }
+.card .vs button { width: 32px; height: 32px; font-size: 12px }
+
+/* phones */
+@media (max-width: 600px) {
+
+    /* category rows on the home page: swipe row shows 1 card + a small peek of the next
+       (was 1.5 cards). Use 1 for exactly one full card per screen. */
+    .cat .grid {
+        grid-auto-columns: calc((var(--cw) - var(--gap)) / 1.12)
+    }
+
+    .cat .card figcaption { font-size: 15px; padding: 36px 12px 12px }
+
+    /* "See all tees" page: 2 small cards per row (was) -> 1 big card per row */
+    .grid { grid-template-columns: 1fr; gap: 14px }
+    .card figcaption { font-size: 15px; padding: 36px 12px 12px; flex-direction: row }
+    .card .vs button { width: 30px; height: 30px; font-size: 11px }
+}
