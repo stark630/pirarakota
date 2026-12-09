@@ -10,7 +10,7 @@
         demoMode:         true,    
         processingMs:     2800,    
         storageKey:       'pirara-bag',
-        saveOrders:       false    // set to true once the placeOrder function is deployed
+        saveOrders:       true
 
     };
 
