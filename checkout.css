@@ -916,8 +916,8 @@
     /* card spans the full width; capped by height so the form still has room */
     .co-pay-layout:not(.is-result) .co-scene {
         width: 100%;
-        max-width: min(100%, calc(32vh * 1.586));
-        max-width: min(100%, calc(32dvh * 1.586));
+        max-width: min(100%, calc(32 * var(--co-vh, 1vh) * 1.586));
+        max-width: min(100%, calc(32 * var(--co-vh, 1dvh) * 1.586));
     }
 
     /* bigger text to suit the bigger card */

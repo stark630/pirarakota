@@ -623,6 +623,7 @@
         document.body.style.overflow = 'hidden';
 
         goToStep(1);
+        syncToVisualViewport();
     }
 
     function closeCheckout() {
@@ -634,6 +635,7 @@
 
         el('co-overlay').classList.remove('is-open');
         document.body.style.overflow = '';
+        syncToVisualViewport();
     }
 
 
@@ -1162,6 +1164,43 @@
         if (addButton) {
             addButton.addEventListener('click', addToCart);
         }
+    }
+
+    /* ======================================================
+       Keep the checkout glued to the visible screen when the
+       phone keyboard opens (stops the pinned card scrolling away)
+       ====================================================== */
+
+    function syncToVisualViewport() {
+
+        const vv = window.visualViewport;
+        const overlay = el('co-overlay');
+
+        if (!vv || !overlay) {
+            return;
+        }
+
+        if (!overlay.classList.contains('is-open')) {
+            overlay.style.top = '';
+            overlay.style.bottom = '';
+            overlay.style.height = '';
+            return;
+        }
+
+        // iOS pans the page when the keyboard opens; pull it back
+        if (window.scrollX || window.scrollY) {
+            window.scrollTo(0, 0);
+        }
+
+        overlay.style.bottom = 'auto';
+        overlay.style.top = vv.offsetTop + 'px';
+        overlay.style.height = vv.height + 'px';
+        overlay.style.setProperty('--co-vh', (vv.height / 100) + 'px');
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncToVisualViewport);
+        window.visualViewport.addEventListener('scroll', syncToVisualViewport);
     }
 
     // lets product.html add an item: window.pirara.addToBag({ id, name, price })
