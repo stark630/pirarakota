@@ -842,7 +842,7 @@
     }
 
     .co-pay-layout:not(.is-result) .co-face {
-        padding: fill;
+        padding: 20px 30px;
     }
 
     .co-pay-layout:not(.is-result) .co-face-back {
