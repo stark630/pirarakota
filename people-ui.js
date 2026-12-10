@@ -1,4 +1,3 @@
-// Draws the "Worn by" strip on the home page and the person page. Edit people.js, not this file.
 (function () {
     const list = (typeof PEOPLE !== 'undefined') ? PEOPLE : [];
 
@@ -9,7 +8,6 @@
         return e;
     }
 
-    // a photo box: shows the picture, or "Photo coming soon" if it is missing
     function photoBox(src, alt) {
         const box = make('div', 'pp-photo');
         box.appendChild(make('span', 'pp-ph', 'Photo coming soon'));
@@ -24,7 +22,6 @@
         return box;
     }
 
-    // ---------- home page: 3D ring ----------
     function silhouette(label) {
         const d = make('div', 'pr-sil');
         d.innerHTML = '<svg viewBox="0 0 120 320" aria-hidden="true"><circle cx="60" cy="44" r="27"/><rect x="22" y="78" width="76" height="118" rx="26"/><rect x="33" y="170" width="25" height="148" rx="10"/><rect x="62" y="170" width="25" height="148" rx="10"/></svg>';
@@ -41,7 +38,6 @@
             const capLink = ringBox.querySelector('.ring-link');
             const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            // with only a few people, repeat them round the ring so it always looks full
             const reps = Math.max(1, Math.ceil(8 / list.length));
             const slots = [];
             for (let r = 0; r < reps; r++) list.forEach(function (p) { slots.push(p); });
@@ -74,10 +70,6 @@
                 capLink.href = 'person.html?p=' + encodeURIComponent(p.id);
             }
 
-            // How the ring looks:
-            //   desktop: 3 clear people (middle + one each side) and a faded one at each end
-            //   mobile:  1 clear person and a faded one peeking in at each side
-            // Change the numbers below to adjust. Each list is for distance 0, 1, 2, 3 from the middle.
             const LOOK = {
                 desktop: { opacity: [1, 1, .28, 0], scale: [1, .82, .64, .5] },
                 mobile: { opacity: [1, .32, 0, 0], scale: [1, .68, .5, .4] }
@@ -127,7 +119,7 @@
                 if (d > S / 2) d -= S;
                 target = Math.round(pos + d);
             }
-            function per() { return gapPx(); }   // pixels of dragging per person
+            function per() { return gapPx(); }   
 
             let sx = 0, startPos = 0, moved = false, downItem = null, vx = 0, lastX = 0, lastT = 0;
             stage.addEventListener('pointerdown', function (e) {
@@ -166,7 +158,7 @@
             stage.addEventListener('pointerup', end);
             stage.addEventListener('pointercancel', end);
 
-            // the pointer code above handles taps; this handles the keyboard (Enter on a focused person)
+           
             stage.addEventListener('click', function (e) {
                 const a = e.target.closest('.pr-item');
                 if (!a) return;
@@ -183,7 +175,6 @@
             ringBox.querySelector('.ring-prev').onclick = function () { target = Math.round(pos) - 1; stamp(); };
             ringBox.querySelector('.ring-next').onclick = function () { target = Math.round(pos) + 1; stamp(); };
 
-            // keeps turning by itself, and pauses while the visitor is playing with it
             if ('IntersectionObserver' in window) {
                 new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(stage);
             }
@@ -198,11 +189,6 @@
         }
     }
 
-
-    // ---------- what you type in people.js -> products ----------
-    // wearing can be a plain sentence, e.g.  'chomi tsa bahumi black, bucket hat, hoodie'
-    // or a list of short texts, e.g.  ['chelete L', 'bucket hat'].
-    // Spelling does not have to be perfect, and colour (black/white) and size (S/M/L/XL) are optional.
     function squash(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
 
     function distance(a, b) {
@@ -280,7 +266,6 @@
         return out;
     }
 
-    // ---------- person page ----------
     const page = document.getElementById('person-page');
     if (page) {
         const id = new URLSearchParams(location.search).get('p');

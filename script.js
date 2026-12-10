@@ -28,8 +28,6 @@ function show(k) {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.p));
 document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => show(t.dataset.p)));
 
-// ---------- "Shop by category" tiles: photos slide by themselves, all tiles at the same moment ----------
-// (the photo list, TILE_PHOTOS, and TILE_SECONDS now live in product.js)
 
 (function () {
     const css = document.createElement('style');

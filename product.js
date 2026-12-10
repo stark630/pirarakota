@@ -1,21 +1,3 @@
-// =====================================================================================
-//  PRODUCTS AND PRICES - this is the ONLY file you edit to change prices or add products.
-//  The home page, the "See all" pages, the product page and the people pages all read it.
-//
-//  CHANGE A PRICE     edit the  p:  number   (p: 760 means R760).
-//                     p: on a category line below = the price for everything in it.
-//                     p: on one tee / accessory   = that item's own price.
-//                     was: 950  adds a crossed-out old price.
-//  ADD A TEE          copy one line in TEES, change n: (name) and the photo names.
-//                     { n: 'new name', p: 760, v: [{ a: 'front.jpg', b: 'back.jpg' }] }
-//                     colours: v: [{ c: 'B', a: 'x_B.jpg' }, { c: 'W', a: 'x_W.jpg' }]   (B = black, W = white)
-//  ADD AN ACCESSORY   copy one line in ACCESSORIES. For named colours use  cn: 'Pink', hex: '#dba5a2'.
-//  PHOTOS             put the picture files in the photos/ folder, then write their names here.
-//
-//  After a price change (or a new item with its own price), open  prices.html  on your computer,
-//  copy the SQL it shows and run it once in Supabase > SQL Editor. That keeps the checkout in step.
-// =====================================================================================
-
 const P = {
     tee: { n: 'Pirara Logo Print Oversized', p: 760, was: 950 },
     hoodie: { n: 'Oversized hoodie', p: 0 },
