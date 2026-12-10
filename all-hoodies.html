@@ -63,12 +63,12 @@
         (function () {
             const grid = document.getElementById('all-grid');
             const price = P.hoodie;
-            for (let n = 1; n <= 4; n++) {
+            for (let n = 1; n <= 2; n++) {
                 const fig = document.createElement('figure');
                 fig.className = 'card';
                 const ph = document.createElement('span');
                 ph.className = 'ph';
-                ph.textContent = 'Photo coming soon';
+                ph.textContent = 'Products coming soon';
                 const cap = document.createElement('figcaption');
                 cap.innerHTML = '<span></span><b>R' + price.p + '</b>';
                 cap.firstChild.textContent = price.n + ' ' + n;
