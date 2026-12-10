@@ -52,7 +52,7 @@
         </button>
     </header>
 
-    <section class="shop all-tees all-acc">
+    <section class="shop all-tees all-hoodies">
         <h2>All<br><span>hoodies</span></h2>
 
         <div class="grid" id="all-grid"></div>
@@ -63,13 +63,12 @@
         (function () {
             const grid = document.getElementById('all-grid');
             const price = P.hoodie;
-            // placeholders until the hoodie photos are added
-            for (let n = 1; n <= 2; n++) {
+            for (let n = 1; n <= 4; n++) {
                 const fig = document.createElement('figure');
                 fig.className = 'card';
                 const ph = document.createElement('span');
                 ph.className = 'ph';
-                ph.textContent = 'Products coming soon';
+                ph.textContent = 'Photo coming soon';
                 const cap = document.createElement('figcaption');
                 cap.innerHTML = '<span></span><b>R' + price.p + '</b>';
                 cap.firstChild.textContent = price.n + ' ' + n;
