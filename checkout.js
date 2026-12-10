@@ -473,9 +473,14 @@
                                     <h3 class="co-status-title" id="co-status-title"></h3>
                                     <p class="co-status-text" id="co-status-text"></p>
 
-                                    <button type="button" class="co-btn co-btn-primary" id="co-done" data-action="done" hidden>
-                                        Back to shop
-                                    </button>
+                                    <div class="co-result-actions">
+                                        <button type="button" class="co-btn co-btn-primary" id="co-done" data-action="done" hidden>
+                                            Back to shop
+                                        </button>
+                                        <button type="button" class="co-btn co-btn-ghost" id="co-track" data-action="track" hidden>
+                                            Track order
+                                        </button>
+                                    </div>
                                 </div>
 
                             </div>
@@ -1001,6 +1006,7 @@
         card.classList.remove('is-processing', 'is-success', 'is-flipped');
 
         el('co-done').hidden = true;
+        el('co-track').hidden = true;
         el('co-pay-error').textContent = '';
         el('co-pay-button').disabled   = false;
 
@@ -1034,6 +1040,56 @@
         );
 
         el('co-done').hidden = true;
+        el('co-track').hidden = true;
+    }
+
+    // The order number of the order that was just placed (used by "Track order")
+    let lastOrderNumber = '';
+
+    function copyText(text) {
+
+        // Modern browsers
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        // Older browsers: copy from a temporary box
+        return new Promise(function (resolve, reject) {
+            const box = document.createElement('textarea');
+            box.value = text;
+            box.setAttribute('readonly', '');
+            box.style.position = 'fixed';
+            box.style.opacity = '0';
+            document.body.appendChild(box);
+            box.select();
+            try {
+                document.execCommand('copy') ? resolve() : reject();
+            } catch (e) {
+                reject(e);
+            }
+            document.body.removeChild(box);
+        });
+    }
+
+    function trackOrder() {
+
+        const number = lastOrderNumber;
+        const button = el('co-track');
+
+        if (!number) {
+            return;
+        }
+
+        function go() {
+            window.location.href = 'track.html?order=' + encodeURIComponent(number);
+        }
+
+        button.disabled = true;
+
+        copyText(number).then(function () {
+            button.textContent = 'Copied ✓';
+            setTimeout(go, 700);
+        }).catch(go);   // if copying is blocked, still go to the tracking page
     }
 
     function showSuccess(result, total) {
@@ -1059,6 +1115,8 @@
         setStatus(checkIcon, 'Payment Successful!', message);
 
         el('co-done').hidden = false;
+        el('co-track').hidden = false;
+        lastOrderNumber = result.orderNumber;
         el('co-done').focus();
 
         // The order is done, so empty the bag
@@ -1163,6 +1221,7 @@
         if (action === 'plus')        changeQuantity(id, 1);
         if (action === 'minus')       changeQuantity(id, -1);
         if (action === 'remove')      removeItem(id);
+        if (action === 'track')       trackOrder();
 
         if (action === 'done') {
             closeCheckout();
