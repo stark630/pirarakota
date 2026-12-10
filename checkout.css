@@ -831,7 +831,7 @@
         top: 0;
         z-index: 5;
         margin: 0 -16px 18px;
-        padding: 10px 16px 12px;
+        padding: 40px 36px 32px;
         background: var(--co-panel);
         border-bottom: 1px solid var(--co-line);
         box-shadow: 0 8px 14px -10px rgba(0, 0, 0, 0.35);
@@ -842,7 +842,7 @@
     }
 
     .co-pay-layout:not(.is-result) .co-face {
-        padding: 20px 30px;
+        padding: 14px 16px;
     }
 
     .co-pay-layout:not(.is-result) .co-face-back {
