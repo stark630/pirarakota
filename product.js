@@ -4,8 +4,6 @@ const P = {
     hat: { n: 'Bucket hat', p: 700 }
 };
 
-const SIZES = ['S', 'M', 'L', 'XL'];
-
 const TEES = [
     { n: 'chelete', p: 760, v: [{ a: 'tee1_front.jpg', b: 'tee1-back.jpg' }] },
     { n: 'ka lezaza', p: 760, v: [{ a: 'tee2-front.jpg', b: 'tee2-back.jpg' }] },
@@ -38,10 +36,9 @@ const ACCESSORIES = [
     { n: 'Sunglasses', v: [{ a: 'sunglasses1.jpg' }] }
 ];
 
-// Photos that slide on the "Shop by category" tiles on the home page (files in photos/)
 const TILE_PHOTOS = {
     tee: ['tile-tee-01.jpg','tile-tee-02.jpg','tile-tee-03.jpg','tile-tee-04.jpg','tile-tee-05.jpg','tile-tee-06.jpg','tile-tee-07.jpg','tile-tee-08.jpg','tile-tee-09.jpg','tile-tee-10.jpg','tile-tee-11.jpg','tile-tee-12.jpg','tile-tee-13.jpg','tile-tee-14.jpg','tile-tee-15.jpg'],
     hat: ['hat1.jpg', 'hat2.jpg', 'hat3.jpg', 'cap1-front.jpg', 'cap1-side.jpg', 'cap2.jpg', 'sunglasses1.jpg']
-    // hoodie: [ ...add hoodie photos here and that tile will slide too... ]
+   
 };
-const TILE_SECONDS = 3.5;   // seconds each photo stays before every tile slides on
+const TILE_SECONDS = 3.0; 

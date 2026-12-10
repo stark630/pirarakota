@@ -938,7 +938,7 @@
             return Promise.resolve();
         }
 
-        return loadScript('db.js?v=20261209c')
+        return loadScript('db.js?v=20261210b')
             .then(function () {
                 if (!window.pkdb) {
                     throw new Error('The order service did not load');
