@@ -1,6 +1,3 @@
-// db.js - talks to Supabase directly (no library needed).
-// The publishable key below is safe to publish: the database rules
-// (see supabase-setup.sql) protect the data. NEVER put a secret / service_role key here.
 
 (function () {
     'use strict';
@@ -29,14 +26,10 @@
         return data;
     }
 
-    // customer: { name, email, phone, street, city, postal, province }
-    // items:    [{ category: 'tee', name: 'chelete', size: 'M', colour: 'Black', qty: 1 }]
-    // Returns the order number, e.g. 'PK-123456'
     async function placeOrder(customer, items) {
         return rpc('place_order', { p_customer: customer, p_items: items });
     }
 
-    // Returns { status, date, courier, tracking, note } or null if not found
     async function trackOrder(orderNumber) {
         const data = await rpc('track_order', { p_order: String(orderNumber).trim().toUpperCase() });
         return data || null;
