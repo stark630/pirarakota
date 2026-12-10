@@ -841,9 +841,8 @@
         max-width: 250px;
     }
 
-    /* a smaller card so there is room left for the form */
     .co-pay-layout:not(.is-result) .co-face {
-        padding: 14px 16px;
+        padding: fill;
     }
 
     .co-pay-layout:not(.is-result) .co-face-back {
