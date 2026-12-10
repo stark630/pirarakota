@@ -36,7 +36,14 @@ const TEES = [
     { n: 'ke chopper bonice', p: 760, v: [{ a: 'tee10-front.jpg', b: 'tee10-back.jpg' }] },
     { n: 'jacaranda city', p: 780, v: [{ a: 'tee11-front.jpg', b: 'tee11-back.jpg' }] },
     { n: 'mkhwanazi x motjeka', p: 760, v: [{ c: 'B', a: 'tee12-front_B.jpg' }, { c: 'W', a: 'tee12-front_W.jpg', b: 'tee12-back_W.jpg' }] },
-    { n: 'thapelo di landile', p: 760, v: [{ c: 'B', a: 'tee13-front_B.jpg', b: 'tee13-back_B.jpg' }, { c: 'W', a: 'tee13-front_W.jpg', b: 'tee13-back_W.jpg' }] }
+    { n: 'thapelo di landile', p: 760, v: [{ c: 'B', a: 'tee13-front_B.jpg', b: 'tee13-back_B.jpg' }, { c: 'W', a: 'tee13-front_W.jpg', b: 'tee13-back_W.jpg' }] },
+    { n: 'se palletse maspala', p: 760, v: [{ a: 'tee14-front.jpg' }] },
+    { n: 'tooluse tsa strata', p: 700, v: [{ a: 'tee15-front.jpg' }] },
+    { n: 'tseyere ka legeja', p: 760, v: [{ a: 'tee16-back.jpg' }] },
+    { n: 'bosso ya dibosso', p: 760, v: [{ a: 'tee17-front.jpg' }] },
+    { n: '2 lefatshe', p: 760, v: [{ a: 'tee18-back.jpg' }] },
+    { n: 'chipi nthwe boima', p: 760, v: [{ c: 'W', a: 'tee19-front_W.jpg' }, { c: 'pink', cn: 'Pink', hex: '#ec4f9a', a: 'tee19-front_P.jpg' }] },
+    { n: 'issa country', p: 760, v: [{ a: 'tee20-front.jpg' }] }
 ];
 
 const ACCESSORIES = [

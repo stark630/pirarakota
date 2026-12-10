@@ -9,7 +9,7 @@ const PEOPLE = [
     { id: 'person-4', name: 'Person Four', photo: 'photos/people/person-4.webp',
       wearing: 'chomi tsa bahumi black' },
     { id: 'person-5', name: 'Person Five', photo: 'photos/people/person-5.webp',
-      wearing: 'ditlo namela runx' },
+      wearing: 'ditlo namela runx, sunglasses, cap', },
     { id: 'person-6', name: 'Person Six', photo: 'photos/people/person-6.webp',
       wearing: 'ditlo namela runx' },   
     { id: 'person-7', name: 'Person Seven', photo: 'photos/people/person-7.webp',
