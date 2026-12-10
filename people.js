@@ -5,7 +5,7 @@ const PEOPLE = [
     { id: 'person-2', name: 'Person Two', photo: 'photos/people/person-2.webp',
       wearing: 'kota gaena kotana white' },
     { id: 'person-3', name: 'Person Three', photo: 'photos/people/person-3.webp',
-      wearing: '' },   
+      wearing: '2 lefatshe' },   
     { id: 'person-4', name: 'Person Four', photo: 'photos/people/person-4.webp',
       wearing: 'chomi tsa bahumi black' },
     { id: 'person-5', name: 'Person Five', photo: 'photos/people/person-5.webp',
