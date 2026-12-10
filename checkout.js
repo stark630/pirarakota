@@ -4,13 +4,13 @@
 
     const SETTINGS = {
 
-        currency: 'R',
-        shippingFee: 80,
-        freeProvince: Gauteng,
-        demoMode: true,
-        processingMs: 2800,
-        storageKey: 'pirara-bag',
-        saveOrders: true
+        currency:         'R',
+        shippingFee:      80,      
+        freeProvince:     'Gauteng',   // delivery is free in this province only
+        demoMode:         true,    
+        processingMs:     2800,    
+        storageKey:       'pirara-bag',
+        saveOrders:       true     // saves orders in Supabase (see db.js)
 
     };
 
@@ -28,14 +28,15 @@
 
     const state = {
 
-        cart: [],
-        step: 1,
+        cart:     [],
+        step:     1,
         isPaying: false,
-        shipping: {}
+        shipping: {},
+        province: ''     // where the order is going (chosen on the bag page)
 
     };
 
-
+    
 
     function el(id) {
         return document.getElementById(id);
@@ -60,13 +61,13 @@
 
 
 
-
+    
 
     function loadCart() {
 
         try {
             const saved = localStorage.getItem(SETTINGS.storageKey);
-            const list = saved ? JSON.parse(saved) : [];
+            const list  = saved ? JSON.parse(saved) : [];
 
             return Array.isArray(list)
                 ? list.filter(function (item) {
@@ -85,15 +86,36 @@
             localStorage.setItem(SETTINGS.storageKey, JSON.stringify(state.cart));
         }
         catch (error) {
+            
+            
+        }
+    }
 
+    function loadProvince() {
 
+        try {
+            const saved = localStorage.getItem('pirara-province') || '';
+
+            return PROVINCES.indexOf(saved) > -1 ? saved : '';
+        }
+        catch (error) {
+            return '';
+        }
+    }
+
+    function saveProvince() {
+
+        try {
+            localStorage.setItem('pirara-province', state.province);
+        }
+        catch (error) {
         }
     }
 
     function getSelectedProduct() {
 
-
-
+        
+        
         if (typeof P === 'undefined' || typeof cur === 'undefined') {
             return null;
         }
@@ -105,15 +127,16 @@
         }
 
         return {
-            id: cur,
-            name: product.n,
-            price: product.p,
+            id:       cur,
+            name:     product.n,
+            price:    product.p,
             category: cur
         };
     }
 
     function addToCart(product) {
 
+        // product page sends its own item; otherwise use the selected tab
         product = (product && product.id) ? product : getSelectedProduct();
 
         if (!product) {
@@ -129,14 +152,14 @@
         }
         else {
             state.cart.push({
-                id: product.id,
-                name: product.name,
-                price: product.price,
-                qty: 1,
-                category: product.category || '',
+                id:          product.id,
+                name:        product.name,
+                price:       product.price,
+                qty:         1,
+                category:    product.category || '',
                 productName: product.productName || '',
-                size: product.size || '',
-                colour: product.colour || ''
+                size:        product.size || '',
+                colour:      product.colour || ''
             });
         }
 
@@ -193,6 +216,7 @@
         const known = state.province !== '';
         let shipping = 0;
 
+        // free in Gauteng only; every other province pays the shipping fee
         if (subtotal > 0 && known && state.province !== SETTINGS.freeProvince) {
             shipping = SETTINGS.shippingFee;
         }
@@ -200,8 +224,8 @@
         return {
             subtotal: subtotal,
             shipping: shipping,
-            total: subtotal + shipping,
-            known: known
+            total:    subtotal + shipping,
+            known:    known
         };
     }
 
@@ -330,6 +354,13 @@
         `;
     }
 
+    function provinceOptions() {
+
+        return PROVINCES.map(function (name) {
+            return '<option value="' + name + '">' + name + '</option>';
+        }).join('');
+    }
+
     function buildCheckout() {
 
         const demoNote = SETTINGS.demoMode
@@ -385,6 +416,14 @@
 
                         <ul class="co-items" id="co-items"></ul>
 
+                        <div class="co-deliver">
+                            <label for="co-deliver-province">Where are we delivering?</label>
+                            <select id="co-deliver-province">
+                                <option value="">Choose a province</option>
+                                ${provinceOptions()}
+                            </select>
+                        </div>
+
                         <div class="co-totals" id="co-totals"></div>
 
                         <div class="co-actions">
@@ -404,7 +443,7 @@
                     <section class="co-panel" id="co-panel-2" data-step="2" hidden>
 
                         <h2 class="co-title">Shipping details</h2>
-                        <p class="co-hint">Where should we send your order? We deliver nationwide in South Africa.</p>
+                        <p class="co-hint">Where should we send your order? We deliver nationwide in South Africa. To change the province, go back to your bag.</p>
 
                         <form id="co-shipping-form" novalidate>
 
@@ -518,9 +557,37 @@
     function renderTotals() {
 
         const totals = calculateTotals();
-        const shipping = totals.shipping === 0 && totals.subtotal > 0
-            ? 'Free'
-            : formatMoney(totals.shipping);
+        let shipping;
+
+        if (totals.subtotal > 0 && !totals.known) {
+            shipping = 'Choose province';
+        }
+        else if (totals.shipping === 0 && totals.subtotal > 0) {
+            shipping = 'Free';
+        }
+        else {
+            shipping = formatMoney(totals.shipping);
+        }
+
+        el('co-totals').innerHTML = `
+            <div class="co-totals-row">
+                <span>Subtotal</span>
+                <span>${formatMoney(totals.subtotal)}</span>
+            </div>
+
+            <div class="co-totals-row">
+                <span>Shipping</span>
+                <span>${shipping}</span>
+            </div>
+
+            <div class="co-totals-row is-total">
+                <span>Total</span>
+                <span>${formatMoney(totals.total)}</span>
+            </div>
+        `;
+
+        el('co-amount').textContent     = formatMoney(totals.total);
+        el('co-pay-button').textContent = 'Pay ' + formatMoney(totals.total) + ' now';
 
         el('co-deliver-province').value = state.province;
 
@@ -539,28 +606,21 @@
         }
 
         el('co-bag-hint').textContent = hint;
-
-        el('co-amount').textContent = formatMoney(totals.total);
-        el('co-pay-button').textContent = 'Pay ' + formatMoney(totals.total) + ' now';
-
-        el('co-bag-hint').textContent = (totals.subtotal > 0 && missing > 0)
-            ? 'Add ' + formatMoney(missing) + ' more to get free shipping.'
-            : 'Check your items, then continue to shipping.';
     }
 
     function renderBag() {
 
-        const list = el('co-items');
+        const list       = el('co-items');
         const nextButton = el('co-to-shipping');
 
         if (state.cart.length === 0) {
-            list.innerHTML = '<li class="co-empty">Your bag is empty.</li>';
+            list.innerHTML     = '<li class="co-empty">Your bag is empty.</li>';
             nextButton.disabled = true;
             renderTotals();
             return;
         }
 
-        nextButton.disabled = false;
+        nextButton.disabled = !state.province;
 
         list.innerHTML = state.cart.map(function (item) {
 
@@ -601,11 +661,16 @@
             const stepNumber = Number(step.dataset.step);
 
             step.classList.toggle('is-active', stepNumber === number);
-            step.classList.toggle('is-done', stepNumber < number);
+            step.classList.toggle('is-done',   stepNumber < number);
         });
 
         if (number === 1) {
             renderBag();
+        }
+
+        if (number === 2) {
+            el('co-province').value    = state.province;
+            el('co-province').disabled = true;   // chosen on the bag page, so the total cannot change here
         }
 
         if (number === 3) {
@@ -627,6 +692,7 @@
 
     function closeCheckout() {
 
+        // Never close while a payment is being processed
         if (state.isPaying) {
             return;
         }
@@ -636,11 +702,16 @@
         syncToVisualViewport();
     }
 
+
+    /* ======================================================
+       7. FORM CHECKS
+       ====================================================== */
+
     function setError(inputId, message) {
 
-        const input = el(inputId);
+        const input   = el(inputId);
         const wrapper = input.closest('.co-field');
-        const text = el(inputId + '-error');
+        const text    = el(inputId + '-error');
 
         wrapper.classList.toggle('has-error', message !== '');
         text.textContent = message;
@@ -653,7 +724,7 @@
         checks.forEach(function (check) {
 
             const value = el(check.id).value;
-            const ok = check.test(value);
+            const ok    = check.test(value);
 
             setError(check.id, ok ? '' : check.message);
 
@@ -675,38 +746,38 @@
         return runChecks([
 
             {
-                id: 'co-name',
-                test: function (v) { return v.trim().length >= 3; },
+                id:      'co-name',
+                test:    function (v) { return v.trim().length >= 3; },
                 message: 'Enter your full name'
             },
             {
-                id: 'co-email',
-                test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+                id:      'co-email',
+                test:    function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
                 message: 'Enter a valid email address'
             },
             {
-                id: 'co-phone',
-                test: function (v) { return v.replace(/\D/g, '').length >= 9; },
+                id:      'co-phone',
+                test:    function (v) { return v.replace(/\D/g, '').length >= 9; },
                 message: 'Enter a valid phone number'
             },
             {
-                id: 'co-street',
-                test: function (v) { return v.trim().length >= 5; },
+                id:      'co-street',
+                test:    function (v) { return v.trim().length >= 5; },
                 message: 'Enter your street address'
             },
             {
-                id: 'co-city',
-                test: function (v) { return v.trim().length >= 2; },
+                id:      'co-city',
+                test:    function (v) { return v.trim().length >= 2; },
                 message: 'Enter your city or town'
             },
             {
-                id: 'co-postal',
-                test: function (v) { return /^\d{4}$/.test(v.trim()); },
+                id:      'co-postal',
+                test:    function (v) { return /^\d{4}$/.test(v.trim()); },
                 message: 'Enter a 4-digit postal code'
             },
             {
-                id: 'co-province',
-                test: function (v) { return v !== ''; },
+                id:      'co-province',
+                test:    function (v) { return v !== ''; },
                 message: 'Choose a province'
             }
 
@@ -722,8 +793,9 @@
         }
 
         const month = Number(match[1]);
-        const year = 2000 + Number(match[2]);
+        const year  = 2000 + Number(match[2]);
 
+        // A card works until the END of its expiry month
         const endOfMonth = new Date(year, month, 0, 23, 59, 59);
 
         return endOfMonth >= new Date();
@@ -734,37 +806,42 @@
         return runChecks([
 
             {
-                id: 'co-card-name',
-                test: function (v) { return v.trim().length >= 3; },
+                id:      'co-card-name',
+                test:    function (v) { return v.trim().length >= 3; },
                 message: 'Enter the name on the card'
             },
             {
-                id: 'co-card-number',
-                test: function (v) {
+                id:      'co-card-number',
+                test:    function (v) {
                     const digits = v.replace(/\D/g, '');
                     return digits.length >= 13 && digits.length <= 19;
                 },
                 message: 'Enter a valid card number'
             },
             {
-                id: 'co-card-expiry',
-                test: expiryIsValid,
+                id:      'co-card-expiry',
+                test:    expiryIsValid,
                 message: 'Use a future date like 12/28'
             },
             {
-                id: 'co-card-cvv',
-                test: function (v) { return /^\d{3,4}$/.test(v); },
+                id:      'co-card-cvv',
+                test:    function (v) { return /^\d{3,4}$/.test(v); },
                 message: '3 or 4 digits'
             }
 
         ]);
     }
 
+
+    /* ======================================================
+       8. THE LIVE CARD (typing updates the card picture)
+       ====================================================== */
+
     function detectBrand(digits) {
 
-        if (/^4/.test(digits)) return 'VISA';
-        if (/^(5[1-5]|2[2-7])/.test(digits)) return 'MASTERCARD';
-        if (/^3[47]/.test(digits)) return 'AMEX';
+        if (/^4/.test(digits))                return 'VISA';
+        if (/^(5[1-5]|2[2-7])/.test(digits))  return 'MASTERCARD';
+        if (/^3[47]/.test(digits))            return 'AMEX';
 
         return 'CARD';
     }
@@ -790,10 +867,11 @@
     function updateCardFace() {
 
         const digits = el('co-card-number').value.replace(/\D/g, '');
-        const name = el('co-card-name').value.trim();
+        const name   = el('co-card-name').value.trim();
         const expiry = el('co-card-expiry').value;
-        const cvv = el('co-card-cvv').value;
+        const cvv    = el('co-card-cvv').value;
 
+        // Number: show typed digits, fill the rest with dots
         const chars = digits.split('');
 
         while (chars.length < 16) {
@@ -801,10 +879,10 @@
         }
 
         el('co-face-number').textContent = chars.join('').replace(/(.{4})/g, '$1 ').trim();
-        el('co-face-name').textContent = name !== '' ? name : 'YOUR NAME';
+        el('co-face-name').textContent   = name !== '' ? name : 'YOUR NAME';
         el('co-face-expiry').textContent = expiry !== '' ? expiry : 'MM/YY';
-        el('co-face-brand').textContent = detectBrand(digits);
-        el('co-face-cvv').textContent = cvv !== '' ? cvv : '•••';
+        el('co-face-brand').textContent  = detectBrand(digits);
+        el('co-face-cvv').textContent    = cvv !== '' ? cvv : '•••';
     }
 
     function flipCard(showBack) {
@@ -816,8 +894,8 @@
 
         const numberInput = el('co-card-number');
         const expiryInput = el('co-card-expiry');
-        const cvvInput = el('co-card-cvv');
-        const nameInput = el('co-card-name');
+        const cvvInput    = el('co-card-cvv');
+        const nameInput   = el('co-card-name');
 
         numberInput.addEventListener('input', function () {
             numberInput.value = formatCardNumber(numberInput.value);
@@ -836,21 +914,28 @@
 
         nameInput.addEventListener('input', updateCardFace);
 
-        cvvInput.addEventListener('focus', function () { flipCard(true); });
-        cvvInput.addEventListener('blur', function () { flipCard(false); });
+        // Turn the card over while the CVV box is selected
+        cvvInput.addEventListener('focus', function () { flipCard(true);  });
+        cvvInput.addEventListener('blur',  function () { flipCard(false); });
     }
+
+
+    /* ======================================================
+       9. PAYING (processing animation, then success)
+       ====================================================== */
 
     function loadScript(src) {
 
         return new Promise(function (resolve, reject) {
             const s = document.createElement('script');
-            s.src = src;
-            s.onload = resolve;
+            s.src     = src;
+            s.onload  = resolve;
             s.onerror = reject;
             document.head.appendChild(s);
         });
     }
 
+    // Loads Supabase and db.js only when an order is actually being saved
     function loadDb() {
 
         if (window.pkdb) {
@@ -867,6 +952,17 @@
 
     function processPayment(order) {
 
+        /*
+            DEMO ONLY.
+            This pretends to process a payment and always succeeds.
+
+            To take real payments, replace this function with your gateway,
+            for example redirect to a PayFast / Yoco / Ozow hosted payment page
+            using order.total and order.shipping. Do not send card numbers
+            from this page.
+        */
+
+        // Save the order in Supabase (prices are re-checked on the server)
         if (SETTINGS.saveOrders) {
 
             return loadDb()
@@ -875,10 +971,10 @@
                     const items = order.items.map(function (item) {
                         return {
                             category: item.category || String(item.id).split('-')[0],
-                            name: item.productName || item.name,
-                            size: item.size || '',
-                            colour: item.colour || '',
-                            qty: item.qty
+                            name:     item.productName || item.name,
+                            size:     item.size || '',
+                            colour:   item.colour || '',
+                            qty:      item.qty
                         };
                     });
 
@@ -901,9 +997,9 @@
 
     function setStatus(iconHtml, title, text) {
 
-        el('co-status-icon').innerHTML = iconHtml;
+        el('co-status-icon').innerHTML    = iconHtml;
         el('co-status-title').textContent = title;
-        el('co-status-text').textContent = text;
+        el('co-status-text').textContent  = text;
     }
 
     function resetPaymentView() {
@@ -915,13 +1011,16 @@
 
         el('co-done').hidden = true;
         el('co-pay-error').textContent = '';
-        el('co-pay-button').disabled = false;
+        el('co-pay-button').disabled   = false;
 
+        // Make the card picture match whatever is in the form right now
         updateCardFace();
     }
 
     function clearPaymentForm() {
 
+        // Clears what was typed. The card picture keeps showing the details
+        // until the customer leaves this screen (see resetPaymentView).
         ['co-card-name', 'co-card-number', 'co-card-expiry', 'co-card-cvv'].forEach(function (id) {
             el(id).value = '';
             setError(id, '');
@@ -971,6 +1070,7 @@
         el('co-done').hidden = false;
         el('co-done').focus();
 
+        // The order is done, so empty the bag
         state.cart = [];
         saveCart();
         updateBagLabel();
@@ -1012,8 +1112,8 @@
 
         try {
             const result = await processPayment({
-                total: totals.total,
-                items: state.cart,
+                total:    totals.total,
+                items:    state.cart,
                 shipping: state.shipping
             });
 
@@ -1035,12 +1135,12 @@
         }
 
         state.shipping = {
-            name: el('co-name').value.trim(),
-            email: el('co-email').value.trim(),
-            phone: el('co-phone').value.trim(),
-            street: el('co-street').value.trim(),
-            city: el('co-city').value.trim(),
-            postal: el('co-postal').value.trim(),
+            name:     el('co-name').value.trim(),
+            email:    el('co-email').value.trim(),
+            phone:    el('co-phone').value.trim(),
+            street:   el('co-street').value.trim(),
+            city:     el('co-city').value.trim(),
+            postal:   el('co-postal').value.trim(),
             province: el('co-province').value
         };
 
@@ -1051,7 +1151,7 @@
 
         const overlay = el('co-overlay');
 
-
+        
         if (event.target === overlay) {
             closeCheckout();
             return;
@@ -1064,14 +1164,14 @@
         }
 
         const action = button.dataset.action;
-        const id = button.dataset.id;
+        const id     = button.dataset.id;
 
-        if (action === 'close') closeCheckout();
-        if (action === 'to-bag') goToStep(1);
+        if (action === 'close')       closeCheckout();
+        if (action === 'to-bag')      goToStep(1);
         if (action === 'to-shipping') goToStep(2);
-        if (action === 'plus') changeQuantity(id, 1);
-        if (action === 'minus') changeQuantity(id, -1);
-        if (action === 'remove') removeItem(id);
+        if (action === 'plus')        changeQuantity(id, 1);
+        if (action === 'minus')       changeQuantity(id, -1);
+        if (action === 'remove')      removeItem(id);
 
         if (action === 'done') {
             closeCheckout();
@@ -1088,7 +1188,8 @@
 
     function start() {
 
-        state.cart = loadCart();
+        state.cart     = loadCart();
+        state.province = loadProvince();
 
         document.body.insertAdjacentHTML('beforeend', buildCheckout());
 
@@ -1096,20 +1197,26 @@
         el('co-shipping-form').addEventListener('submit', handleShipping);
         el('co-payment-form').addEventListener('submit', handlePayment);
 
+        el('co-deliver-province').addEventListener('change', function (event) {
+            state.province = event.target.value;
+            saveProvince();
+            renderBag();
+        });
+
         document.addEventListener('keydown', handleKey);
 
         connectPaymentInputs();
         updateCardFace();
         updateBagLabel();
 
-
+       
         const bagButton = el('bag');
 
         if (bagButton) {
             bagButton.addEventListener('click', openCheckout);
         }
 
-
+       
         const addButton = el('add');
 
         if (addButton) {
@@ -1133,6 +1240,7 @@
             return;
         }
 
+        // iOS pans the page when the keyboard opens; pull it back
         if (window.scrollX || window.scrollY) {
             window.scrollTo(0, 0);
         }
@@ -1147,7 +1255,7 @@
         window.visualViewport.addEventListener('scroll', syncToVisualViewport);
     }
 
-
+    // lets product.html add an item: window.pirara.addToBag({ id, name, price })
     window.pirara = { addToBag: addToCart };
 
     if (document.readyState === 'loading') {

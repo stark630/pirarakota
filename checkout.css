@@ -450,7 +450,6 @@
 
 .co-card {
     position: relative;
-
     width: 100%;
     height: 100%;
 
@@ -891,111 +890,8 @@
     }
 }
 
-/* ---- phones: card fills the top of the screen on the payment step ---- */
-@media (max-width: 760px) {
 
-    /* window goes edge to edge, so the pinned card touches the very top of the screen */
-    .co-overlay {
-        padding: 0 0 40px;
-    }
-
-    .co-window {
-        margin: 0;
-        max-width: none;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-col {
-        top: 0;
-        padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 10px;
-        margin: 0 -16px 18px;
-    }
-
-    /* card spans the full width; capped by height so the form still has room */
-    .co-pay-layout:not(.is-result) .co-scene {
-        width: 100%;
-        max-width: min(100%, calc(32vh * 1.586));
-        max-width: min(100%, calc(32svh * 1.586));
-    }
-
-    /* bigger text to suit the bigger card */
-    .co-pay-layout:not(.is-result) .co-face {
-        padding: 16px 20px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-face-back {
-        padding: 0;
-    }
-
-    .co-pay-layout:not(.is-result) .co-chip {
-        width: 42px;
-        height: 32px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-tier {
-        font-size: 10px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-number {
-        font-size: clamp(14px, 4.6vw, 19px);
-        letter-spacing: 0.12em;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-label {
-        font-size: 8px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-value {
-        font-size: 12px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-card-brand {
-        font-size: 16px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-stripe {
-        height: 38px;
-        margin-top: 20px;
-    }
-
-    .co-pay-layout:not(.is-result) .co-signature {
-        height: 32px;
-        margin: 16px 18px 0;
-        font-size: 13px;
-    }
-}
-
-
-/* Back buttons in checkout: arrow icon only */
-.co-btn-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    min-width: 52px;
-    height: 52px;
-    padding: 0
-}
-
-/* Back to shop (left) and Track order (right) on the success screen */
-.co-status-actions {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    margin-top: 12px
-}
-
-.co-status-actions .co-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    width: auto;
-    margin: 0;
-    padding-left: 12px;
-    padding-right: 12px
-}
-
-.co-status-actions .co-btn[hidden] { display: none }
+/* delivery province picker on the bag page */
+.co-deliver { margin: 0 0 18px }
+.co-deliver label { display: block; margin-bottom: 6px; font-size: 14px }
+.co-deliver select { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px }
