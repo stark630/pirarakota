@@ -187,18 +187,42 @@
             const $ = id => document.getElementById(id);
 
             let item = null;
-            try {item = JSON.parse(new URLSearchParams(location.search).get('item'));} catch (e) { }
-            if (!item || !item.v || !item.v.length) {location.replace('index.html#tees'); return;}
+            try { item = JSON.parse(new URLSearchParams(location.search).get('item')); } catch (e) { }
+            if (!item || !item.v || !item.v.length) { location.replace('index.html#tees'); return; }
 
             const isTee = !item.k || item.k === 'tee';
             function cname(v) { return v.cn || (v.c === 'B' ? 'Black' : 'White'); }
             let vi = 0, size = isTee ? '' : 'One size';
             const name = item.n || (isTee ? 'Pirara tee' : 'Pirara');
 
-            document.title = name + ' – Pirara Kota';
-            $('p-name').textContent = name;
-            $('p-price').innerHTML = (item.w ? '<s>R' + item.w + '</s> ' : '') + 'R' + item.p;
+            const target = String(name || '').trim().toLowerCase();
+            const category = isTee ? 'tee' : 'hat';
+            const list = isTee ? TEES : ACCESSORIES;
+            const match = list.find(function (entry) {
+                return entry.n.toLowerCase() === target;
+            });
+
+            if (!match) {
+                throw new Error('Product not found');
+            }
+
+            const price = match.p != null ? match.p : P[category].p;
+            const was = isTee && price === P.tee.p ? P.tee.was : 0;
+
+            document.title = match.n + ' · Pirara Kota';
+            $('p-name').textContent = match.n;
+
+            const priceEl = $('p-price');
+            priceEl.textContent = '';
+            if (was > price) {
+                const s = document.createElement('s');
+                s.textContent = 'R' + was;
+                priceEl.append(s, ' ');
+            }
+            priceEl.append('R' + price);
+
             $('p-desc').textContent = isTee ? DESCRIPTION : 'One size.';
+
 
             function showPhotos() {
                 const v = item.v[vi];
@@ -208,7 +232,7 @@
                     const img = document.createElement('img');
                     img.src = 'photos/' + file;
                     img.alt = name + (i ? ' back' : ' front');
-                    img.onerror = function () {img.remove();};
+                    img.onerror = function () { img.remove(); };
                     $('photos').appendChild(img);
                 });
             }
@@ -251,18 +275,18 @@
             });
 
             $('add-to-bag').onclick = function () {
-                if (!size) {$('p-msg').textContent = 'Please choose a size first.'; return;}
-                if (!window.pirara) {$('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return;}
+                if (!size) { $('p-msg').textContent = 'Please choose a size first.'; return; }
+                if (!window.pirara) { $('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return; }
 
                 const colour = item.v.length > 1 ? cname(item.v[vi]) : '';
                 const id = ((isTee ? 'tee-' : item.k + '-') + name + '-' + size + '-' + colour).toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const label = name + ' (' + size + (colour ? ', ' + colour : '') + ')';
 
-                window.pirara.addToBag({id: id, name: label, price: item.p, category: isTee ? 'tee' : (item.k || 'hat'), productName: name, size: size, colour: colour});
+                window.pirara.addToBag({ id: id, name: label, price: item.p, category: isTee ? 'tee' : (item.k || 'hat'), productName: name, size: size, colour: colour });
 
                 $('p-msg').textContent = 'Added to your bag.';
                 $('add-to-bag').textContent = 'Added ✓';
-                setTimeout(function () {$('add-to-bag').textContent = 'Add to bag';}, 1500);
+                setTimeout(function () { $('add-to-bag').textContent = 'Add to bag'; }, 1500);
             };
 
             if (!isTee) $('back-link').href = 'all-accessories.html';
