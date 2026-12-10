@@ -7,7 +7,7 @@
         currency:         'R',
         shippingFee:      80,      
         freeProvince:     'Gauteng',   // delivery is free in this province only
-        demoMode:         true,    
+        demoMode:         false,    
         processingMs:     2800,    
         storageKey:       'pirara-bag',
         saveOrders:       true     // saves orders in Supabase (see db.js)
@@ -250,14 +250,9 @@
 
         const n = countItems();
         badge.textContent = n;
-        badge.hidden = n === 0;          // hide the number when the bag is empty
+        badge.hidden = n === 0;        
         bagButton.setAttribute('aria-label', 'Bag, ' + n + (n === 1 ? ' item' : ' items'));
     }
-
-
-    /* ======================================================
-       5. THE HTML (built once and added to the page)
-       ====================================================== */
 
     function buildShippingFields() {
 
@@ -548,11 +543,6 @@
             </div>
         `;
     }
-
-
-    /* ======================================================
-       6. SHOWING THINGS ON SCREEN
-       ====================================================== */
 
     function renderTotals() {
 
