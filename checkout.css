@@ -820,7 +820,7 @@
     overflow: clip;        
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1060px) {
 
     .co-pay-layout {
         display: block;
@@ -831,14 +831,14 @@
         top: 0;
         z-index: 5;
         margin: 0 -16px 18px;
-        padding: 40px 36px 32px;
+        padding: 10px 10px 12px;
         background: var(--co-panel);
         border-bottom: 1px solid var(--co-line);
         box-shadow: 0 8px 14px -10px rgba(0, 0, 0, 0.35);
     }
 
     .co-pay-layout:not(.is-result) .co-scene {
-        max-width: 250px;
+        max-width: none;
     }
 
     .co-pay-layout:not(.is-result) .co-face {
@@ -859,7 +859,7 @@
     }
 
     .co-pay-layout:not(.is-result) .co-card-number {
-        font-size: 13.5px;
+        font-size: 16px;
         letter-spacing: 0.1em;
     }
 
