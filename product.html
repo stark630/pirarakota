@@ -173,7 +173,7 @@
 
             <h2>Details</h2>
             <ul>
-                <li>Free shipping over R900</li>
+                <li>Free shipping around Gauteng</li>
                 <li>Returns within 7 days of delivery (<a href="returns.html">see policy</a>)</li>
             </ul>
         </div>
@@ -182,12 +182,10 @@
     <script>
         // Edit these if you like
         const SIZES = ['S', 'M', 'L', 'XL'];
-        const DESCRIPTION = 'Heavyweight cotton, boxy fit.';
-
+        
         (function () {
             const $ = id => document.getElementById(id);
 
-            // the shop page sends the tee's details in the link
             let item = null;
             try {item = JSON.parse(new URLSearchParams(location.search).get('item'));} catch (e) { }
             if (!item || !item.v || !item.v.length) {location.replace('index.html#tees'); return;}
@@ -215,7 +213,6 @@
                 });
             }
 
-            // colour buttons, only when the tee comes in more than one colour
             if (item.v.length > 1) {
                 item.v.forEach(function (v, i) {
                     const b = document.createElement('button');
@@ -236,7 +233,6 @@
                 $('colour-box').remove();
             }
 
-            // size buttons (tees only; accessories are one size)
             if (!isTee) { $('p-sizes').previousElementSibling.remove(); $('p-sizes').remove(); }
             else SIZES.forEach(function (s) {
                 const b = document.createElement('button');
@@ -254,7 +250,6 @@
                 $('p-sizes').appendChild(b);
             });
 
-            // add to bag
             $('add-to-bag').onclick = function () {
                 if (!size) {$('p-msg').textContent = 'Please choose a size first.'; return;}
                 if (!window.pirara) {$('p-msg').textContent = 'The bag did not load. Check that checkout.js is in the folder.'; return;}

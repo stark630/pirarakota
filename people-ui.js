@@ -320,8 +320,8 @@
             return a;
         }
 
-        function priceOf(k) {
-            const x = P[k];
+        function priceOf(k, own) {
+            const x = (own && own.p) ? { p: own.p, was: own.was !== undefined ? own.was : (own.p === P[k].p ? (P[k].was || 0) : 0) } : P[k];
             return (x.was ? '<s>R' + x.was + '</s> ' : '') + 'R' + x.p;
         }
 
@@ -331,17 +331,17 @@
                 if (!acc) { console.warn('people.js: no accessory called "' + w.acc + '"'); return; }
                 let vi = 0;
                 if (w.colour) { const j = acc.v.findIndex(function (v) { return v.c === w.colour; }); if (j > -1) vi = j; }
-                const item = { n: acc.n, p: P.hat.p, w: 0, v: acc.v, k: 'hat' };
+                const item = { n: acc.n, p: acc.p || P.hat.p, w: acc.p ? (acc.was || 0) : (P.hat.was || 0), v: acc.v, k: 'hat' };
                 grid.appendChild(card('product.html?item=' + encodeURIComponent(JSON.stringify(item)),
-                    'photos/' + acc.v[vi].a, acc.n + (acc.v[vi].cn ? ' - ' + acc.v[vi].cn : ''), priceOf('hat'), w.size));
+                    'photos/' + acc.v[vi].a, acc.n + (acc.v[vi].cn ? ' - ' + acc.v[vi].cn : ''), priceOf('hat', acc), w.size));
             } else if (w.tee !== undefined) {
                 const t = TEES.find(function (x) { return x.n.toLowerCase() === String(w.tee).toLowerCase(); });
                 if (!t) { console.warn('people.js: no tee called "' + w.tee + '" in the TEES list'); return; }
                 let vi = 0;
                 if (w.colour) { const j = t.v.findIndex(function (v) { return v.c === w.colour; }); if (j > -1) vi = j; }
-                const item = { n: t.n, p: P.tee.p, w: P.tee.was || 0, v: t.v };
+                const item = { n: t.n, p: t.p || P.tee.p, w: t.was !== undefined ? t.was : ((!t.p || t.p === P.tee.p) ? (P.tee.was || 0) : 0), v: t.v };
                 grid.appendChild(card('product.html?item=' + encodeURIComponent(JSON.stringify(item)),
-                    'photos/' + t.v[vi].a, t.n || 'Pirara tee', priceOf('tee'), w.size));
+                    'photos/' + t.v[vi].a, t.n || 'Pirara tee', priceOf('tee', t), w.size));
             } else if (w.hat) {
                 grid.appendChild(card('index.html#hats', 'photos/category-hat.jpg', P.hat.n, priceOf('hat'), w.size));
             } else if (w.hoodie) {

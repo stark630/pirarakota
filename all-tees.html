@@ -70,13 +70,14 @@
         (function () {
             const $ = function (id) { return document.getElementById(id); };
             const grid = $('all-grid');
-            const price = P.tee;
+            const base = P.tee;
 
             function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 
             function makeCard(t) {
                 const name = t.n || 'Pirara tee';
                 const variants = t.v;
+                const price = !t.p ? base : { p: t.p, was: t.was !== undefined ? t.was : (t.p === base.p ? (base.was || 0) : 0) };   // own price if the entry has p:
                 const fig = document.createElement('figure');
                 fig.className = 'card';
 

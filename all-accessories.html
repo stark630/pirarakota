@@ -52,7 +52,7 @@
         </button>
     </header>
 
-    <section class="shop all-acc">
+    <section class="shop all-tees all-acc">
         <h2>All<br><span>accessories</span></h2>
 
         <form class="search" id="s-form" role="search" novalidate>
@@ -70,13 +70,14 @@
         (function () {
             const $ = function (id) { return document.getElementById(id); };
             const grid = $('all-grid');
-            const price = P.hat;
+            const base = P.hat;
 
             function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 
             function makeCard(t) {
                 const name = t.n || 'Pirara tee';
                 const variants = t.v;
+                const price = t.p ? { p: t.p, was: t.was || 0 } : base;   // own price if the entry has p:
                 const fig = document.createElement('figure');
                 fig.className = 'card';
 

@@ -2,11 +2,8 @@
     const LINKS = [
         ['Home', 'index.html'],
         ['T-shirts', 'index.html#tees'],
-        ['See all tees', 'all-tees.html'],
         ['Hoodies', 'index.html#hoodies'],
-        ['See all hoodies', 'all-hoodies.html'],
         ['Accessories', 'index.html#hats'],
-        ['See all accessories', 'all-accessories.html'],
         ['Worn by the people', 'index.html#people'],
         ['Track order', 'track.html'],
         ['Return & refund policy', 'returns.html'],

@@ -9,7 +9,7 @@ initializeApp();
 const db = getFirestore();
 
 // Keep these in step with product.js
-const PRICES = { tee: 760, hoodie: 850, hat: 280 };
+const PRICES = { tee: 760, hoodie: 850, hat: 700 };
 const SHIPPING_FEE = 80;
 const FREE_SHIPPING_OVER = 900;
 

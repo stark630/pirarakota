@@ -1,7 +1,7 @@
 const PEOPLE = [
     
     { id: 'person-1', name: 'Person One', photo: 'photos/people/person-1.webp',
-      wearing: 'thapelo di landile white' },   
+      wearing: 'thapelo di landile white, sunglasses' },   
     { id: 'person-2', name: 'Person Two', photo: 'photos/people/person-2.webp',
       wearing: 'kota gaena kotana white' },
     { id: 'person-3', name: 'Person Three', photo: 'photos/people/person-3.webp',

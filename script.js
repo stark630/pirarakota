@@ -10,8 +10,8 @@ const HAT_PATCH = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAAB
 
 const P = {
     tee: { n: 'Pirara Logo Print Oversized', p: 760, was: 950 },
-    hoodie: { n: 'Oversized hoodie', p: 850 },
-    hat: { n: 'Bucket hat', p: 280 }
+    hoodie: { n: 'Oversized hoodie', p: 0 },
+    hat: { n: 'Bucket hat', p: 700 }
 };
 const CATS = [
     { k: 'tee', id: 'tees', t: 'T-shirts', note: 'Heavyweight cotton, boxy fit.' },
@@ -30,35 +30,117 @@ function show(k) {
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.p));
 document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => show(t.dataset.p)));
+
+// ---------- "Shop by category" tiles: photos slide by themselves, all tiles at the same moment ----------
+// Add or remove file names here (they are read from the photos/ folder).
+// The tee list below is your own tee photos (photos/tile-tee-01.jpg and so on).
+const TILE_PHOTOS = {
+    tee: ['tile-tee-01.jpg','tile-tee-02.jpg','tile-tee-03.jpg','tile-tee-04.jpg','tile-tee-05.jpg','tile-tee-06.jpg','tile-tee-07.jpg','tile-tee-08.jpg','tile-tee-09.jpg','tile-tee-10.jpg','tile-tee-11.jpg','tile-tee-12.jpg','tile-tee-13.jpg','tile-tee-14.jpg','tile-tee-15.jpg'],
+    hat: ['hat1.jpg', 'hat2.jpg', 'hat3.jpg', 'cap1-front.jpg', 'cap1-side.jpg', 'cap2.jpg', 'sunglasses1.jpg']
+    // hoodie: [ ...add hoodie photos here and that tile will slide too... ]
+};
+const TILE_SECONDS = 3.5;   // how long each photo stays before every tile slides to the next one
+
+(function () {
+    const css = document.createElement('style');
+    css.textContent =
+        '.tile .ts-wrap{position:absolute;inset:0;overflow:hidden;z-index:-2}' +
+        '.tile .ts-track{display:flex;height:100%;will-change:transform}' +
+        '.tile .ts-track img{position:static;flex:0 0 100%;width:100%;height:100%;object-fit:cover;z-index:auto}';
+    document.head.appendChild(css);
+
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tracks = [];
+
+    document.querySelectorAll('.tile').forEach(function (tile) {
+        const files = TILE_PHOTOS[tile.dataset.p];
+        if (!files || !files.length) return;
+
+        tile.querySelectorAll(':scope > img').forEach(function (i) { i.remove(); });
+        tile.classList.remove('is-empty');
+        const soon = tile.querySelector('.soon');
+        if (soon) soon.remove();
+
+        const wrap = document.createElement('div');
+        wrap.className = 'ts-wrap';
+        wrap.setAttribute('aria-hidden', 'true');
+        const track = document.createElement('div');
+        track.className = 'ts-track';
+        files.forEach(function (f) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.draggable = false;
+            img.onerror = function () { img.remove(); };
+            img.src = 'photos/' + f;
+            track.appendChild(img);
+        });
+        wrap.appendChild(track);
+        tile.insertBefore(wrap, tile.firstChild);
+        tracks.push(track);
+    });
+
+    function slide(track) {
+        if (track.children.length < 2) return;
+        track.style.transition = 'transform .8s cubic-bezier(.2,.8,.2,1)';
+        track.style.transform = 'translateX(-100%)';
+        let done = false;
+        function finish() {
+            if (done) return;
+            done = true;
+            track.removeEventListener('transitionend', finish);
+            track.style.transition = 'none';
+            track.appendChild(track.firstElementChild);   // first photo goes to the back of the line
+            track.style.transform = 'none';
+        }
+        track.addEventListener('transitionend', finish);
+        setTimeout(finish, 1100);   // safety if the browser skips the transition
+    }
+
+    // ONE timer moves every tile together, so they always slide at the same moment
+    if (tracks.length && !reduce) {
+        setInterval(function () {
+            if (document.hidden) return;
+            tracks.forEach(slide);
+        }, TILE_SECONDS * 1000);
+    }
+})();
 if ($('add')) $('add').onclick = () => { bag++; $('bag').textContent = 'Bag (' + bag + ')'; };
 
 const TEES = [
-    { n: 'chelete', v: [{ a: 'tee1_front.jpg', b: 'tee1-back.jpg' }] },
-    { n: 'ka lezaza', v: [{ a: 'tee2-front.jpg', b: 'tee2-back.jpg' }] },
-    { n: 'chomi tsa bahumi', v: [{ c: 'B', a: 'tee3-back_B.jpg' }, { c: 'W', a: 'tee3-back_W.jpg' }] },
+    { n: 'chelete', p: 760, v: [{ a: 'tee1_front.jpg', b: 'tee1-back.jpg' }] },
+    { n: 'ka lezaza', p: 760, v: [{ a: 'tee2-front.jpg', b: 'tee2-back.jpg' }] },
+    { n: 'chomi tsa bahumi', p: 760, v: [{ c: 'B', a: 'tee3-back_B.jpg' }, { c: 'W', a: 'tee3-back_W.jpg' }] },
     { n: 'tee 4', v: [{ c: 'B', a: 'tee4-back_B.jpg' }, { c: 'W', a: 'tee4-back_W.jpg' }] },
-    { n: 'strata ke office', v: [{ a: 'tee5-front.jpg', b: 'tee5-back.jpg' }] },
-    { n: 'manyikinyoso', v: [{ c: 'B', a: 'tee6-front_B.jpg', b: 'tee6-back_B.jpg' }, { c: 'W', a: 'tee6-back_W.jpg' }] },
-    { n: 'ditlo namela runx', v: [{ a: 'tee8-front.jpg', b: 'tee8-back.jpg' }] },
-    { n: 'kota gaena kotana', v: [{ c: 'B', a: 'tee9-front_B.jpg', b: 'tee9-back_B.jpg' }, { c: 'W', a: 'tee9-front_W.jpg', b: 'tee9-back_W.jpg' }] },
-    { n: 'ke chopper bonice', v: [{ a: 'tee10-front.jpg', b: 'tee10-back.jpg' }] },
-    { n: 'jacaranda city', v: [{ a: 'tee11-front.jpg', b: 'tee11-back.jpg' }] },
-    { n: 'mkhwanazi x motjeka', v: [{ c: 'B', a: 'tee12-front_B.jpg' }, { c: 'W', a: 'tee12-front_W.jpg', b: 'tee12-back_W.jpg' }] },
-    { n: 'thapelo di landile', v: [{ c: 'B', a: 'tee13-front_B.jpg', b: 'tee13-back_B.jpg' }, { c: 'W', a: 'tee13-front_W.jpg', b: 'tee13-back_W.jpg' }] }
+    { n: 'strata ke office', p: 760, v: [{ a: 'tee5-front.jpg', b: 'tee5-back.jpg' }] },
+    { n: 'manyikinyoso', p: 760, v: [{ c: 'B', a: 'tee6-front_B.jpg', b: 'tee6-back_B.jpg' }, { c: 'W', a: 'tee6-back_W.jpg' }] },
+    { n: 'ditlo namela runx', p: 760, v: [{ a: 'tee8-front.jpg', b: 'tee8-back.jpg' }] },
+    { n: 'kota gaena kotana', p: 760, v: [{ c: 'B', a: 'tee9-front_B.jpg', b: 'tee9-back_B.jpg' }, { c: 'W', a: 'tee9-front_W.jpg', b: 'tee9-back_W.jpg' }] },
+    { n: 'ke chopper bonice', p: 760, v: [{ a: 'tee10-front.jpg', b: 'tee10-back.jpg' }] },
+    { n: 'jacaranda city', p: 780, v: [{ a: 'tee11-front.jpg', b: 'tee11-back.jpg' }] },
+    { n: 'mkhwanazi x motjeka', p: 760, v: [{ c: 'B', a: 'tee12-front_B.jpg' }, { c: 'W', a: 'tee12-front_W.jpg', b: 'tee12-back_W.jpg' }] },
+    { n: 'thapelo di landile', p: 760, v: [{ c: 'B', a: 'tee13-front_B.jpg', b: 'tee13-back_B.jpg' }, { c: 'W', a: 'tee13-front_W.jpg', b: 'tee13-back_W.jpg' }] }
 ];
 
-function priceHTML(k) {
-    return (P[k].was ? '<s style="opacity:.6">R' + P[k].was + '</s> ' : '') + 'R' + P[k].p;
+// a tee/accessory can have its own price: add  p: 650  (and optionally was: 800)  to its entry
+function priceOf(k, own) {
+    if (!(own && own.p)) return P[k];
+    // same price as the category? keep its crossed-out old price too
+    return { p: own.p, was: own.was !== undefined ? own.was : (own.p === P[k].p ? (P[k].was || 0) : 0) };
 }
 
-function makeCard(k, name, variants) {
+function priceHTML(k, own) {
+    const x = priceOf(k, own);
+    return (x.was ? '<s style="opacity:.6">R' + x.was + '</s> ' : '') + 'R' + x.p;
+}
+
+function makeCard(k, name, variants, own) {
     const fig = document.createElement('figure');
     fig.className = 'card';
     fig.dataset.k = k;
 
     const ph = document.createElement('span');
     ph.className = 'ph';
-    ph.textContent = 'Photo coming soon';
+    ph.textContent = k === 'hoodie' ? 'Products coming soon' : 'Photo coming soon';
     fig.appendChild(ph);
 
     const main = document.createElement('img');
@@ -73,7 +155,7 @@ function makeCard(k, name, variants) {
     fig.appendChild(back);
 
     const cap = document.createElement('figcaption');
-    cap.innerHTML = '<span>' + name + '</span><b>' + priceHTML(k) + '</b>';
+    cap.innerHTML = '<span>' + name + '</span><b>' + priceHTML(k, own) + '</b>';
     fig.appendChild(cap);
 
     function pick(i) {
@@ -118,7 +200,7 @@ function makeCard(k, name, variants) {
     pick(0);
     fig.onclick = function () {
         if (k !== 'tee' && k !== 'hat') { fig.classList.toggle('on'); return; }
-        const item = { n: name, p: P[k].p, w: P[k].was || 0, v: variants, k: k };
+        const item = { n: name, p: priceOf(k, own).p, w: priceOf(k, own).was || 0, v: variants, k: k };
         location.href = 'product.html?item=' + encodeURIComponent(JSON.stringify(item));
     };
     return fig;
@@ -133,7 +215,7 @@ if ($('cats')) {
     // The first 8 tees show here; the "See all" button opens the full list on its own page (all-tees.html)
     const TEES_AT_START = 8;
     TEES.forEach(function (t, i) {
-        const card = makeCard('tee', t.n, t.v);
+        const card = makeCard('tee', t.n, t.v, t);
         if (i >= TEES_AT_START) card.classList.add('is-more');
         $('grid-tee').appendChild(card);
     });
@@ -190,7 +272,7 @@ if ($('cats')) {
     }
 
     // Hoodies: placeholders until their photos are added
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 2; n++) {
         $('grid-hoodie').appendChild(makeCard('hoodie', P.hoodie.n + ' ' + n, [{ a: 'none' }]));
     }
 
@@ -199,8 +281,7 @@ if ($('cats')) {
     const ACCESSORIES = [
         { n: 'Bucket hat', v: [
             { c: 'tan', cn: 'Tan', hex: '#d9bf9b', a: 'hat1.jpg' },
-            { c: 'beige', cn: 'Beige', hex: '#eadbb8', a: 'hat2.jpg' },
-            { c: 'pink', cn: 'Pink', hex: '#dba5a2', a: 'hat3.jpg' }] },
+            { c: 'beige', cn: 'Beige', hex: '#eadbb8', a: 'hat2.jpg' }] },
         { n: 'Suede cap', v: [
             { c: 'mustard', cn: 'Mustard', hex: '#d9a21b', a: 'cap1-front.jpg', b: 'cap1-side.jpg' },
             { c: 'brown', cn: 'Brown', hex: '#a9582f', a: 'cap2.jpg' }] },
@@ -208,7 +289,7 @@ if ($('cats')) {
     ];
 
     ACCESSORIES.forEach(function (a) {
-        $('grid-hat').appendChild(makeCard('hat', a.n, a.v));
+        $('grid-hat').appendChild(makeCard('hat', a.n, a.v, a));
     });
 
     addSeeAll($('grid-tee'), 'all-tees.html');

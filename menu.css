@@ -1,5 +1,7 @@
 /* Site menu button + dropdown (menu.js adds them to every page's header) */
-header .logo { margin-right: auto }
+header .logo {
+    margin-right: auto
+}
 
 .menu-btn {
     order: -1;
@@ -18,8 +20,16 @@ header .logo { margin-right: auto }
     pointer-events: auto
 }
 
-.menu-btn svg { width: 18px; height: 18px; display: block }
-.menu-btn[aria-expanded="true"] { background: var(--ink, #0a0a0a); color: var(--bg, #f4f0e8) }
+.menu-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block
+}
+
+.menu-btn[aria-expanded="true"] {
+    background: var(--ink, #0a0a0a);
+    color: var(--bg, #f4f0e8)
+}
 
 .menu-panel {
     position: absolute;
@@ -35,7 +45,9 @@ header .logo { margin-right: auto }
     overflow: hidden
 }
 
-.menu-panel[hidden] { display: none }
+.menu-panel[hidden] {
+    display: none
+}
 
 .menu-panel a {
     display: block;
@@ -47,17 +59,41 @@ header .logo { margin-right: auto }
     border-top: 1px solid var(--line, #d4cfc1)
 }
 
-.menu-panel a:first-child { border-top: 0 }
-.menu-panel a:hover, .menu-panel a:focus-visible { background: var(--gold, #c7d236); outline: none }
-.menu-panel a[aria-current="page"] { background: #e7e2d6 }
-.menu-panel a.is-track::after { content: " \2192" }
+.menu-panel a:first-child {
+    border-top: 0
+}
 
-@media (max-width: 600px) {
-    .menu-panel { width: 100%; border-right: 0; border-left: 0; border-radius: 0 }
-    .menu-btn { padding: 8px 13px; margin-right: 10px }
+.menu-panel a:hover,
+.menu-panel a:focus-visible {
+    background: var(--gold, #c7d236);
+    outline: none
+}
+
+.menu-panel a[aria-current="page"] {
+    background: #e7e2d6
 }
 
 @media (max-width: 600px) {
-    .menu-btn { font-size: 13px }
-    .menu-panel a { font-size: 14px; padding: 14px 18px }
+    .menu-panel {
+        width: 100%;
+        border-right: 0;
+        border-left: 0;
+        border-radius: 0
+    }
+
+    .menu-btn {
+        padding: 8px 13px;
+        margin-right: 10px
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-btn {
+        font-size: 13px
+    }
+
+    .menu-panel a {
+        font-size: 14px;
+        padding: 14px 18px
+    }
 }
