@@ -895,3 +895,115 @@
 .co-deliver { margin: 0 0 18px }
 .co-deliver label { display: block; margin-bottom: 6px; font-size: 14px }
 .co-deliver select { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px }
+
+
+/* ---- phones, payment step: full-screen window, with the card full width and pinned to the very top ---- */
+@media (max-width: 760px) {
+
+    /* no gap around the window on this step (the gap is what made the card stop 24px below the top) */
+    .co-overlay[data-step="3"] {
+        padding: 0;
+    }
+
+    .co-overlay[data-step="3"] .co-window {
+        max-width: none;
+        min-height: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;          /* "hidden" or "clip" here can stop the card sticking on some phones */
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-col {
+        top: 0;
+        margin: 0 -16px 16px;
+        padding: 8px 12px 10px;
+    }
+
+    /* the card fills the width; it only gets shorter when the keyboard leaves little room */
+    .co-pay-layout:not(.is-result) .co-scene {
+        max-width: none;
+        width: 100%;
+        max-height: calc(var(--co-vh, 100vh) * 0.3);
+    }
+
+    .co-pay-layout:not(.is-result) .co-face {
+        padding: 16px 18px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-face-back {
+        padding: 0;
+    }
+
+    .co-pay-layout:not(.is-result) .co-chip {
+        width: 42px;
+        height: 32px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-tier {
+        font-size: 10px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-number {
+        font-size: clamp(15px, 5.2vw, 22px);
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-label {
+        font-size: 8px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-value {
+        font-size: 12px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-card-brand {
+        font-size: 16px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-stripe {
+        height: 38px;
+        margin-top: 22px;
+    }
+
+    .co-pay-layout:not(.is-result) .co-signature {
+        height: 30px;
+        margin: 16px 16px 0;
+    }
+
+    /* keyboard open (short screen): same full-width card, just tighter inside so it all fits */
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-card-col {
+        padding: 6px 10px 8px;
+        margin-bottom: 12px;
+    }
+
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-face {
+        padding: 8px 14px;
+    }
+
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-face-back {
+        padding: 0;
+    }
+
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-card-top {
+        display: none;
+    }
+
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-stripe {
+        height: 18px;
+        margin-top: 10px;
+    }
+
+    .co-overlay.is-short .co-pay-layout:not(.is-result) .co-signature {
+        height: 22px;
+        margin: 8px 14px 0;
+        font-size: 11px;
+    }
+}
+
+/* when a field is tapped, the phone scrolls to it: leave room so it is not hidden behind the pinned card */
+@media (max-width: 760px) {
+    .co-overlay[data-step="3"] {
+        scroll-padding-top: calc(var(--co-vh, 100vh) * 0.3 + 24px);
+    }
+}

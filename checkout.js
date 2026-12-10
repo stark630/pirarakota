@@ -652,6 +652,7 @@
     function goToStep(number) {
 
         state.step = number;
+        el('co-overlay').dataset.step = number;
 
         document.querySelectorAll('.co-panel').forEach(function (panel) {
             panel.hidden = Number(panel.dataset.step) !== number;
@@ -1232,6 +1233,10 @@
         if (!vv || !overlay) {
             return;
         }
+
+        // visible height (shrinks when the keyboard opens): the card uses it to size itself
+        overlay.style.setProperty('--co-vh', vv.height + 'px');
+        overlay.classList.toggle('is-short', vv.height < 560);
 
         if (!overlay.classList.contains('is-open')) {
             overlay.style.top = '';
