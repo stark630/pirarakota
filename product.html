@@ -186,6 +186,9 @@
         (function () {
             const $ = id => document.getElementById(id);
 
+            // works whether or not product.js defines SIZES
+            const SIZE_LIST = (typeof SIZES !== 'undefined') ? SIZES : ['S', 'M', 'L', 'XL'];
+
             let item = null;
             try { item = JSON.parse(new URLSearchParams(location.search).get('item')); } catch (e) { }
             if (!item || !item.v || !item.v.length) { location.replace('index.html#tees'); return; }
@@ -258,7 +261,7 @@
             }
 
             if (!isTee) { $('p-sizes').previousElementSibling.remove(); $('p-sizes').remove(); }
-            else SIZES.forEach(function (s) {
+            else SIZE_LIST.forEach(function (s) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'tab';
