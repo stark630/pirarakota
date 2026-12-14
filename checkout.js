@@ -4,13 +4,12 @@
 
     const SETTINGS = {
 
-        currency:         'R',
-        shippingFee:      80,      
-        freeProvince:     'Gauteng',   // delivery is free in this province only
-        demoMode:         false,    
-        processingMs:     2800,    
-        storageKey:       'pirara-bag',
-        saveOrders:       true     // saves orders in Supabase (see db.js)
+        currency:     'R',
+        shippingFee:  80,
+        freeProvince: 'Gauteng',                  // delivery is free in this province only
+        storageKey:   'pirara-bag',
+        pendingKey:   'pirara-pending-payment',   // remembers a payment that was started, so it can be confirmed later
+        returnParam:  'pay'                       // Yoco sends the customer back with ?pay=<reference>
 
     };
 
@@ -308,42 +307,37 @@
         `;
     }
 
+    // A picture of a card for the payment step. It is decoration only: no card details are typed
+    // or stored here. The customer enters their card on Yoco's own page.
     function buildCard() {
 
         return `
-            <div class="co-scene">
+            <div class="co-scene" aria-hidden="true">
                 <div class="co-card" id="co-card">
-
-                    <div class="co-face co-face-front">
+                    <div class="co-face">
 
                         <div class="co-card-top">
                             <div class="co-chip"></div>
-                            <div class="co-card-tier">PLATINUM</div>
+                            <div class="co-card-tier">PIRARA KOTA</div>
                         </div>
 
-                        <div class="co-card-number" id="co-face-number">•••• •••• •••• ••••</div>
+                        <div class="co-card-number" id="co-face-total">•••• •••• •••• ••••</div>
 
                         <div class="co-card-bottom">
                             <div>
-                                <div class="co-card-label">CARDHOLDER NAME</div>
-                                <div class="co-card-value" id="co-face-name">YOUR NAME</div>
+                                <div class="co-card-label">NAME</div>
+                                <div class="co-card-value" id="co-face-name">—</div>
                             </div>
 
                             <div>
-                                <div class="co-card-label">EXPIRES</div>
-                                <div class="co-card-value" id="co-face-expiry">MM/YY</div>
+                                <div class="co-card-label">DELIVER TO</div>
+                                <div class="co-card-value" id="co-face-province">—</div>
                             </div>
 
-                            <div class="co-card-brand" id="co-face-brand">VISA</div>
+                            <div class="co-card-brand">Yoco</div>
                         </div>
 
                     </div>
-
-                    <div class="co-face co-face-back">
-                        <div class="co-stripe"></div>
-                        <div class="co-signature" id="co-face-cvv">•••</div>
-                    </div>
-
                 </div>
             </div>
         `;
@@ -357,20 +351,6 @@
     }
 
     function buildCheckout() {
-
-        const demoNote = SETTINGS.demoMode
-            ? `<p class="co-demo-note">
-                   Demo mode: no money is taken${SETTINGS.saveOrders ? ', but your order details are saved so we can test tracking' : ' and nothing is saved or sent'}.
-                   Please do not type real card details.
-               </p>`
-            : '';
-
-        // Only claim "secure" once a real payment gateway is connected
-        const secureNote = SETTINGS.demoMode
-            ? ''
-            : `<div class="co-secure">
-                   <span>🔒 Secure checkout</span>
-               </div>`;
 
         return `
             <div class="co-overlay" id="co-overlay" role="dialog" aria-modal="true" aria-label="Checkout">
@@ -456,88 +436,59 @@
                     </section>
 
 
-                    <!-- Step 3: payment -->
+                    <!-- Step 3: review and pay with Yoco -->
                     <section class="co-panel" id="co-panel-3" data-step="3" hidden>
 
-                        ${demoNote}
+                        <div class="co-pay" id="co-pay">
 
-                        <div class="co-pay-layout" id="co-pay-layout">
+                            ${buildCard()}
 
-                            <!-- Left: the animated card and the result message -->
-                            <div class="co-card-col">
+                            <div class="co-pay-main">
 
-                                ${buildCard()}
+                                <h2 class="co-title">Review and pay</h2>
+                                <p class="co-hint">Check your details, then pay securely on Yoco's payment page. You will be brought back here afterwards.</p>
 
-                                <div class="co-status" id="co-status" aria-live="polite">
-                                    <div id="co-status-icon"></div>
-                                    <h3 class="co-status-title" id="co-status-title"></h3>
-                                    <p class="co-status-text" id="co-status-text"></p>
+                                <div class="co-review" id="co-review"></div>
 
-                                    <div class="co-result-actions">
-                                        <button type="button" class="co-btn co-btn-primary" id="co-done" data-action="done" hidden>
-                                            Back to shop
-                                        </button>
-                                        <button type="button" class="co-btn co-btn-ghost" id="co-track" data-action="track" hidden>
-                                            Track order
-                                        </button>
-                                    </div>
+                                <div class="co-amount">
+                                    <span>Payment amount</span>
+                                    <strong id="co-amount"></strong>
                                 </div>
 
-                            </div>
+                                <small class="co-error" id="co-pay-error"></small>
 
-                            <!-- Right: the payment form -->
-                            <div class="co-form-col">
+                                <button type="button" class="co-btn co-btn-pay" id="co-pay-button" data-action="pay"></button>
 
-                                <h2 class="co-title">Payment details</h2>
-                                <p class="co-hint">Enter your card information to complete the transaction.</p>
-
-                                <form id="co-payment-form" novalidate>
-
-                                    <div class="co-form">
-
-                                        <div class="co-field is-wide">
-                                            <label for="co-card-name">Cardholder name</label>
-                                            <input id="co-card-name" type="text" autocomplete="cc-name">
-                                            <small class="co-error" id="co-card-name-error"></small>
-                                        </div>
-
-                                        <div class="co-field is-wide">
-                                            <label for="co-card-number">Card number</label>
-                                            <input id="co-card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000">
-                                            <small class="co-error" id="co-card-number-error"></small>
-                                        </div>
-
-                                        <div class="co-field">
-                                            <label for="co-card-expiry">Expiry date</label>
-                                            <input id="co-card-expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
-                                            <small class="co-error" id="co-card-expiry-error"></small>
-                                        </div>
-
-                                        <div class="co-field">
-                                            <label for="co-card-cvv">CVV / CVC</label>
-                                            <input id="co-card-cvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4">
-                                            <small class="co-error" id="co-card-cvv-error"></small>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="co-amount">
-                                        <span>Payment amount</span>
-                                        <strong id="co-amount"></strong>
-                                    </div>
-
-                                    <small class="co-error" id="co-pay-error"></small>
-
-                                    <button type="submit" class="co-btn co-btn-pay" id="co-pay-button"></button>
-
-                                    ${secureNote}
-
-                                </form>
+                                <div class="co-secure">
+                                    <span>🔒 Card payments are handled by Yoco. We never see or store your card details.</span>
+                                </div>
 
                                 <div class="co-actions">
                                     <button type="button" class="co-btn co-btn-ghost co-btn-icon" data-action="to-shipping" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                                 </div>
 
+                            </div>
+
+                            <!-- Shown while we send you to Yoco, confirm your payment, or when something goes wrong -->
+                            <div class="co-status" id="co-status" aria-live="polite">
+                                <div id="co-status-icon"></div>
+                                <h3 class="co-status-title" id="co-status-title"></h3>
+                                <p class="co-status-text" id="co-status-text"></p>
+
+                                <div class="co-result-actions">
+                                    <button type="button" class="co-btn co-btn-primary" id="co-done" data-action="done" hidden>
+                                        Back to shop
+                                    </button>
+                                    <button type="button" class="co-btn co-btn-ghost" id="co-track" data-action="track" hidden>
+                                        Track order
+                                    </button>
+                                    <button type="button" class="co-btn co-btn-primary" id="co-retry" data-action="retry" hidden>
+                                        Try again
+                                    </button>
+                                    <button type="button" class="co-btn co-btn-primary" id="co-recheck" data-action="recheck" hidden>
+                                        Check again
+                                    </button>
+                                </div>
                             </div>
 
                         </div>
@@ -582,7 +533,7 @@
         `;
 
         el('co-amount').textContent     = formatMoney(totals.total);
-        el('co-pay-button').textContent = 'Pay ' + formatMoney(totals.total) + ' now';
+        el('co-pay-button').textContent = 'Pay ' + formatMoney(totals.total) + ' with Yoco';
 
         el('co-deliver-province').value = state.province;
 
@@ -780,144 +731,13 @@
         ]);
     }
 
-    function expiryIsValid(value) {
-
-        const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(value);
-
-        if (!match) {
-            return false;
-        }
-
-        const month = Number(match[1]);
-        const year  = 2000 + Number(match[2]);
-
-        // A card works until the END of its expiry month
-        const endOfMonth = new Date(year, month, 0, 23, 59, 59);
-
-        return endOfMonth >= new Date();
-    }
-
-    function validatePayment() {
-
-        return runChecks([
-
-            {
-                id:      'co-card-name',
-                test:    function (v) { return v.trim().length >= 3; },
-                message: 'Enter the name on the card'
-            },
-            {
-                id:      'co-card-number',
-                test:    function (v) {
-                    const digits = v.replace(/\D/g, '');
-                    return digits.length >= 13 && digits.length <= 19;
-                },
-                message: 'Enter a valid card number'
-            },
-            {
-                id:      'co-card-expiry',
-                test:    expiryIsValid,
-                message: 'Use a future date like 12/28'
-            },
-            {
-                id:      'co-card-cvv',
-                test:    function (v) { return /^\d{3,4}$/.test(v); },
-                message: '3 or 4 digits'
-            }
-
-        ]);
-    }
-
 
     /* ======================================================
-       8. THE LIVE CARD (typing updates the card picture)
-       ====================================================== */
-
-    function detectBrand(digits) {
-
-        if (/^4/.test(digits))                return 'VISA';
-        if (/^(5[1-5]|2[2-7])/.test(digits))  return 'MASTERCARD';
-        if (/^3[47]/.test(digits))            return 'AMEX';
-
-        return 'CARD';
-    }
-
-    function formatCardNumber(raw) {
-
-        const digits = raw.replace(/\D/g, '').slice(0, 19);
-
-        return digits.replace(/(.{4})/g, '$1 ').trim();
-    }
-
-    function formatExpiry(raw) {
-
-        const digits = raw.replace(/\D/g, '').slice(0, 4);
-
-        if (digits.length < 3) {
-            return digits;
-        }
-
-        return digits.slice(0, 2) + '/' + digits.slice(2);
-    }
-
-    function updateCardFace() {
-
-        const digits = el('co-card-number').value.replace(/\D/g, '');
-        const name   = el('co-card-name').value.trim();
-        const expiry = el('co-card-expiry').value;
-        const cvv    = el('co-card-cvv').value;
-
-        // Number: show typed digits, fill the rest with dots
-        const chars = digits.split('');
-
-        while (chars.length < 16) {
-            chars.push('•');
-        }
-
-        el('co-face-number').textContent = chars.join('').replace(/(.{4})/g, '$1 ').trim();
-        el('co-face-name').textContent   = name !== '' ? name : 'YOUR NAME';
-        el('co-face-expiry').textContent = expiry !== '' ? expiry : 'MM/YY';
-        el('co-face-brand').textContent  = detectBrand(digits);
-        el('co-face-cvv').textContent    = cvv !== '' ? cvv : '•••';
-    }
-
-    function flipCard(showBack) {
-
-        el('co-card').classList.toggle('is-flipped', showBack);
-    }
-
-    function connectPaymentInputs() {
-
-        const numberInput = el('co-card-number');
-        const expiryInput = el('co-card-expiry');
-        const cvvInput    = el('co-card-cvv');
-        const nameInput   = el('co-card-name');
-
-        numberInput.addEventListener('input', function () {
-            numberInput.value = formatCardNumber(numberInput.value);
-            updateCardFace();
-        });
-
-        expiryInput.addEventListener('input', function () {
-            expiryInput.value = formatExpiry(expiryInput.value);
-            updateCardFace();
-        });
-
-        cvvInput.addEventListener('input', function () {
-            cvvInput.value = cvvInput.value.replace(/\D/g, '').slice(0, 4);
-            updateCardFace();
-        });
-
-        nameInput.addEventListener('input', updateCardFace);
-
-        // Turn the card over while the CVV box is selected
-        cvvInput.addEventListener('focus', function () { flipCard(true);  });
-        cvvInput.addEventListener('blur',  function () { flipCard(false); });
-    }
-
-
-    /* ======================================================
-       9. PAYING (processing animation, then success)
+       8. PAYING WITH YOCO
+       The customer pays on Yoco's own secure page, so card details never
+       touch this website. Our server (a Supabase Edge Function) works out
+       the price, asks Yoco for a payment page, and later gets a webhook from
+       Yoco saying the payment worked. Only then is the order created.
        ====================================================== */
 
     function loadScript(src) {
@@ -931,14 +751,15 @@
         });
     }
 
-    // Loads Supabase and db.js only when an order is actually being saved
+
+    // Loads db.js the first time it is needed
     function loadDb() {
 
         if (window.pkdb) {
             return Promise.resolve();
         }
 
-        return loadScript('db.js?v=20261210b')
+        return loadScript('db.js?v=%VER%')
             .then(function () {
                 if (!window.pkdb) {
                     throw new Error('The order service did not load');
@@ -946,50 +767,21 @@
             });
     }
 
-    function processPayment(order) {
-
-        /*
-            DEMO ONLY.
-            This pretends to process a payment and always succeeds.
-
-            To take real payments, replace this function with your gateway,
-            for example redirect to a PayFast / Yoco / Ozow hosted payment page
-            using order.total and order.shipping. Do not send card numbers
-            from this page.
-        */
-
-        // Save the order in Supabase (prices are re-checked on the server)
-        if (SETTINGS.saveOrders) {
-
-            return loadDb()
-                .then(function () {
-
-                    const items = order.items.map(function (item) {
-                        return {
-                            category: item.category || String(item.id).split('-')[0],
-                            name:     item.productName || item.name,
-                            size:     item.size || '',
-                            colour:   item.colour || '',
-                            qty:      item.qty
-                        };
-                    });
-
-                    return window.pkdb.placeOrder(order.shipping, items);
-                })
-                .then(function (orderNumber) {
-                    return { orderNumber: orderNumber };
-                });
-        }
-
-        return new Promise(function (resolve) {
-
-            setTimeout(function () {
-                resolve({
-                    orderNumber: 'PK-' + Math.floor(100000 + Math.random() * 900000)
-                });
-            }, SETTINGS.processingMs);
-        });
+    function wait(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
+
+    const SPINNER = '<div class="co-spinner"></div>';
+
+    const CHECK_ICON = `
+        <svg class="co-check" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="25"></circle>
+            <path d="M16 29 L25 38 L41 20"></path>
+        </svg>
+    `;
+
+    // The reference of the payment we are confirming (used by "Check again")
+    let checkingRef = '';
 
     function setStatus(iconHtml, title, text) {
 
@@ -998,49 +790,268 @@
         el('co-status-text').textContent  = text;
     }
 
-    function resetPaymentView() {
+    function showButtons(ids) {
 
-        const card = el('co-card');
-
-        el('co-pay-layout').classList.remove('is-result');
-        card.classList.remove('is-processing', 'is-success', 'is-flipped');
-
-        el('co-done').hidden = true;
-        el('co-track').hidden = true;
-        el('co-pay-error').textContent = '';
-        el('co-pay-button').disabled   = false;
-
-        // Make the card picture match whatever is in the form right now
-        updateCardFace();
-    }
-
-    function clearPaymentForm() {
-
-        // Clears what was typed. The card picture keeps showing the details
-        // until the customer leaves this screen (see resetPaymentView).
-        ['co-card-name', 'co-card-number', 'co-card-expiry', 'co-card-cvv'].forEach(function (id) {
-            el(id).value = '';
-            setError(id, '');
+        ['co-done', 'co-track', 'co-retry', 'co-recheck'].forEach(function (id) {
+            el(id).hidden = ids.indexOf(id) === -1;
         });
     }
 
-    function showProcessing() {
+    function showStatusScreen() {
+        el('co-pay').classList.add('is-result');
+    }
+
+    function renderReview() {
+
+        const s   = state.shipping || {};
+        const box = el('co-review');
+
+        if (!s.name) {
+            box.innerHTML = '';
+            return;
+        }
+
+        box.innerHTML = `
+            <div class="co-review-row">
+                <span>Deliver to</span>
+                <span>${escapeHtml(s.name)}<br>${escapeHtml(s.street)}<br>${escapeHtml(s.city)}, ${escapeHtml(s.postal)}<br>${escapeHtml(s.province)}</span>
+            </div>
+            <div class="co-review-row">
+                <span>Contact</span>
+                <span>${escapeHtml(s.email)}<br>${escapeHtml(s.phone)}</span>
+            </div>
+        `;
+    }
+
+    // Shows the order total and the customer's name on the card picture
+    function updateCardFace(paidTotal) {
+
+        const total = (typeof paidTotal === 'number') ? paidTotal : calculateTotals().total;
+        const s     = state.shipping || {};
+
+        el('co-face-total').textContent    = total > 0 ? formatMoney(total) : '•••• •••• •••• ••••';
+        el('co-face-name').textContent     = (s.name || '').toUpperCase() || '—';
+        el('co-face-province').textContent = s.province || state.province || '—';
+    }
+
+    // Red pulse while we work, green glow when the payment is confirmed
+    function setCardState(name) {
 
         const card = el('co-card');
 
-        el('co-pay-layout').classList.add('is-result');
+        card.classList.remove('is-processing', 'is-success');
 
-        card.classList.remove('is-flipped', 'is-success');
-        card.classList.add('is-processing');
+        if (name) {
+            card.classList.add(name);
+        }
+    }
+
+    function resetPaymentView() {
+
+        el('co-pay').classList.remove('is-result');
+        showButtons([]);
+        setCardState('');
+
+        el('co-pay-error').textContent = '';
+        el('co-pay-button').disabled   = false;
+
+        renderReview();
+        updateCardFace();
+    }
+
+    // What the server needs to price the order (it never trusts prices from this page)
+    function itemsForServer() {
+
+        return state.cart.map(function (item) {
+            return {
+                category: item.category || String(item.id).split('-')[0],
+                name:     item.productName || item.name,
+                size:     item.size || '',
+                colour:   item.colour || '',
+                qty:      item.qty
+            };
+        });
+    }
+
+    function rememberPayment(ref) {
+        try {
+            localStorage.setItem(SETTINGS.pendingKey, JSON.stringify({ ref: ref, at: Date.now() }));
+        } catch (e) { }
+    }
+
+    function forgetPayment() {
+        try {
+            localStorage.removeItem(SETTINGS.pendingKey);
+        } catch (e) { }
+    }
+
+    function showSuccess(orderNumber, total) {
+
+        state.isPaying = false;
+        lastOrderNumber = orderNumber;
+
+        showStatusScreen();
+        updateCardFace(total);
+        setCardState('is-success');
 
         setStatus(
-            '<div class="co-spinner"></div>',
-            'Processing Secure Transaction...',
-            'Please keep this window open.'
+            CHECK_ICON,
+            'Payment Successful!',
+            'Order ' + orderNumber + ' for ' + formatMoney(total) + '. Keep your order number, you can use it to track your order.'
         );
 
-        el('co-done').hidden = true;
-        el('co-track').hidden = true;
+        showButtons(['co-done', 'co-track']);
+        el('co-done').focus();
+
+        // The order is paid, so empty the bag
+        state.cart     = [];
+        state.shipping = {};
+        saveCart();
+        updateBagLabel();
+        forgetPayment();
+    }
+
+    function showProblem(title, text, buttons) {
+
+        state.isPaying = false;
+
+        showStatusScreen();
+        setCardState('');
+        setStatus('', title, text);
+        showButtons(buttons);
+    }
+
+    function showFailure(error, headline) {
+
+        // The reason in brackets helps us fix problems; it can be removed later
+        const reason = error ? (error.code || error.message || '') : '';
+
+        if (error && window.console) {
+            console.error('Payment problem:', error);
+        }
+
+        showProblem(
+            headline,
+            'Your bag is still saved. Please try again.' + (reason ? ' (' + String(reason).slice(0, 120) + ')' : ''),
+            ['co-retry', 'co-done']
+        );
+    }
+
+    // Step 1: ask the server for a Yoco payment page, then send the customer there
+    async function startPayment() {
+
+        if (state.isPaying) {
+            return;
+        }
+
+        const totals = calculateTotals();
+
+        if (state.cart.length === 0 || !totals.known || !state.shipping.name) {
+            return;
+        }
+
+        state.isPaying = true;
+        el('co-pay-button').disabled   = true;
+        el('co-pay-error').textContent = '';
+
+        showStatusScreen();
+        setCardState('is-processing');
+        setStatus(SPINNER, 'Taking you to Yoco...', 'Please keep this window open.');
+        showButtons([]);
+
+        try {
+            await loadDb();
+
+            const result = await window.pkdb.startCheckout(state.shipping, itemsForServer());
+
+            if (!result || !/^https:\/\//.test(result.redirectUrl || '')) {
+                throw new Error('No payment link was returned');
+            }
+
+            rememberPayment(result.ref);
+
+            // isPaying stays true so the window cannot be closed while we leave the page
+            window.pirara.goTo(result.redirectUrl);
+        }
+        catch (error) {
+            showFailure(error, 'We could not start your payment');
+        }
+    }
+
+    // Step 2: back from Yoco. Ask our server (not the web address) whether the payment worked.
+    async function confirmPayment(ref, expectFailure) {
+
+        state.isPaying = true;
+        checkingRef    = ref;
+
+        showStatusScreen();
+        setCardState('is-processing');
+        setStatus(SPINNER, 'Confirming your payment...', 'This only takes a few seconds. Please keep this window open.');
+        showButtons([]);
+
+        try {
+            await loadDb();
+        }
+        catch (error) {
+            showFailure(error, 'We could not check your payment');
+            return;
+        }
+
+        // Yoco tells our server about the payment a moment after the customer comes back, so ask a few times
+        const tries = expectFailure ? 3 : 20;
+        let last    = null;
+
+        for (let i = 0; i < tries; i++) {
+
+            try {
+                last = await window.pkdb.checkoutStatus(ref);
+            }
+            catch (error) {
+                last = null;
+            }
+
+            if (last && last.status === 'paid' && last.orderNumber) {
+                showSuccess(last.orderNumber, (last.totalCents || 0) / 100);
+                return;
+            }
+
+            if (i < tries - 1) {
+                await wait(2000);
+            }
+        }
+
+        if (expectFailure || (last && last.status === 'failed')) {
+            showProblem(
+                'Payment did not go through',
+                'Yoco could not complete the payment. Please try again, or use a different card. Your bag is still saved.',
+                ['co-retry', 'co-done']
+            );
+            return;
+        }
+
+        if (last && last.status === 'processing') {
+            showProblem(
+                'We got your payment',
+                'We are still setting up your order. Please do not pay again. Message us on WhatsApp with your name and we will sort it out.',
+                ['co-recheck', 'co-done']
+            );
+            return;
+        }
+
+        showProblem(
+            'Still confirming your payment',
+            'We have not heard back from Yoco yet. If the money left your account, please do not pay again. Your order will appear shortly: tap Check again in a minute.',
+            ['co-recheck', 'co-done']
+        );
+    }
+
+    function showCancelled() {
+
+        showProblem(
+            'Payment cancelled',
+            'No payment was taken. Your bag is still saved.',
+            ['co-retry', 'co-done']
+        );
     }
 
     // The order number of the order that was just placed (used by "Track order")
@@ -1081,7 +1092,7 @@
         }
 
         function go() {
-            window.location.href = 'track.html?order=' + encodeURIComponent(number);
+            window.pirara.goTo('track.html?order=' + encodeURIComponent(number));
         }
 
         button.disabled = true;
@@ -1092,87 +1103,73 @@
         }).catch(go);   // if copying is blocked, still go to the tracking page
     }
 
-    function showSuccess(result, total) {
+    // Does the web address say we have just come back from Yoco?
+    function readReturn() {
 
-        const card = el('co-card');
+        const params = new URLSearchParams(window.location.search);
+        const ref    = params.get(SETTINGS.returnParam);
 
-        card.classList.remove('is-processing');
-        card.classList.add('is-success');
-
-        const checkIcon = `
-            <svg class="co-check" viewBox="0 0 56 56" aria-hidden="true">
-                <circle cx="28" cy="28" r="25"></circle>
-                <path d="M16 29 L25 38 L41 20"></path>
-            </svg>
-        `;
-
-        let message = 'Order ' + result.orderNumber + ' for ' + formatMoney(total) + '.';
-
-        if (SETTINGS.demoMode) {
-            message += ' This was a demo, so no payment was taken.';
+        if (!ref || !/^[0-9a-f-]{36}$/i.test(ref)) {
+            return null;
         }
 
-        setStatus(checkIcon, 'Payment Successful!', message);
+        const result = params.get('r') || '';
 
-        el('co-done').hidden = false;
-        el('co-track').hidden = false;
-        lastOrderNumber = result.orderNumber;
-        el('co-done').focus();
+        // Tidy the address bar so refreshing the page does not repeat this
+        params.delete(SETTINGS.returnParam);
+        params.delete('r');
 
-        // The order is done, so empty the bag
-        state.cart = [];
-        saveCart();
-        updateBagLabel();
+        const rest = params.toString();
 
-        clearPaymentForm();
-    }
-
-    function showFailure(error) {
-
-        el('co-pay-layout').classList.remove('is-result');
-        el('co-card').classList.remove('is-processing');
-        el('co-pay-button').disabled = false;
-
-        // The reason in brackets helps us fix problems; it can be removed later
-        const reason = error ? (error.code || error.message || '') : '';
-
-        if (error && window.console) {
-            console.error('Order could not be saved:', error);
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
         }
 
-        el('co-pay-error').textContent = 'Something went wrong. Please try again.' +
-            (reason ? ' (' + String(reason).slice(0, 120) + ')' : '');
+        return { ref: ref, result: result };
     }
 
-    async function handlePayment(event) {
+    function handleReturn(info) {
 
-        event.preventDefault();
+        openCheckout();
+        goToStep(3);
 
-        if (state.isPaying || !validatePayment()) {
+        if (info.result === 'cancel') {
+            showCancelled();
             return;
         }
 
-        const totals = calculateTotals();
+        confirmPayment(info.ref, info.result === 'fail');
+    }
 
-        state.isPaying = true;
-        el('co-pay-button').disabled = true;
+    // The customer paid but never came back (closed the tab): show their order next time they visit
+    function checkPendingPayment() {
 
-        showProcessing();
+        let saved = null;
 
         try {
-            const result = await processPayment({
-                total:    totals.total,
-                items:    state.cart,
-                shipping: state.shipping
-            });
+            saved = JSON.parse(localStorage.getItem(SETTINGS.pendingKey));
+        } catch (e) { }
 
-            showSuccess(result, totals.total);
-        }
-        catch (error) {
-            showFailure(error);
+        if (!saved || !saved.ref) {
+            return;
         }
 
-        state.isPaying = false;
+        if (Date.now() - saved.at > 6 * 60 * 60 * 1000) {
+            forgetPayment();
+            return;
+        }
+
+        loadDb()
+            .then(function () { return window.pkdb.checkoutStatus(saved.ref); })
+            .then(function (result) {
+
+                if (result && result.status === 'paid' && result.orderNumber) {
+                    openCheckout();
+                    goToStep(3);
+                    showSuccess(result.orderNumber, (result.totalCents || 0) / 100);
+                }
+            })
+            .catch(function () { });
     }
 
     function handleShipping(event) {
@@ -1222,6 +1219,16 @@
         if (action === 'minus')       changeQuantity(id, -1);
         if (action === 'remove')      removeItem(id);
         if (action === 'track')       trackOrder();
+        if (action === 'pay')         startPayment();
+
+        if (action === 'retry') {
+            // after coming back from Yoco the shipping details are gone, so ask for them again
+            goToStep(state.shipping && state.shipping.name ? 3 : 2);
+        }
+
+        if (action === 'recheck') {
+            confirmPayment(checkingRef, false);
+        }
 
         if (action === 'done') {
             closeCheckout();
@@ -1245,7 +1252,6 @@
 
         el('co-overlay').addEventListener('click', handleClick);
         el('co-shipping-form').addEventListener('submit', handleShipping);
-        el('co-payment-form').addEventListener('submit', handlePayment);
 
         el('co-deliver-province').addEventListener('change', function (event) {
             state.province = event.target.value;
@@ -1255,9 +1261,15 @@
 
         document.addEventListener('keydown', handleKey);
 
-        connectPaymentInputs();
-        updateCardFace();
         updateBagLabel();
+
+        // Using the browser's Back button from Yoco's page can show this page as it was: unfreeze it
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted && state.isPaying) {
+                state.isPaying = false;
+                resetPaymentView();
+            }
+        });
 
        
         const bagButton = el('bag');
@@ -1271,6 +1283,16 @@
 
         if (addButton) {
             addButton.addEventListener('click', addToCart);
+        }
+
+        // Back from Yoco? Confirm the payment. Otherwise see if an earlier payment finished.
+        const back = readReturn();
+
+        if (back) {
+            handleReturn(back);
+        }
+        else {
+            checkPendingPayment();
         }
     }
 
@@ -1310,7 +1332,10 @@
     }
 
     // lets product.html add an item: window.pirara.addToBag({ id, name, price })
-    window.pirara = { addToBag: addToCart };
+    window.pirara = {
+        addToBag: addToCart,
+        goTo:     function (url) { window.location.assign(url); }
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', start);
