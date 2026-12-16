@@ -13,6 +13,10 @@
     const SUPABASE_URL = 'https://iaglmbukrgjxgyckeeyp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZKenMTpiwKfMfREHOMthvA_a89Vlixt';
 
+    // The name Supabase gave your checkout function (see Edge Functions in Supabase).
+    // Supabase picks names like "dynamic-handler" and does not let you change them.
+    const CHECKOUT_FUNCTION = 'dynamic-handler';
+
     async function send(url, headers, body) {
         let res;
         try {
@@ -50,12 +54,12 @@
     // items:    [{ category: 'tee', name: 'chelete', size: 'M', colour: 'Black', qty: 1 }]
     // Returns { ref, redirectUrl }: send the customer to redirectUrl to pay
     function startCheckout(customer, items) {
-        return edge('checkout', { action: 'create', customer: customer, items: items });
+        return edge(CHECKOUT_FUNCTION, { action: 'create', customer: customer, items: items });
     }
 
     // Returns { status: 'pending' | 'paid' | 'processing' | 'failed', orderNumber, totalCents }
     function checkoutStatus(ref) {
-        return edge('checkout', { action: 'status', ref: ref });
+        return edge(CHECKOUT_FUNCTION, { action: 'status', ref: ref });
     }
 
     async function trackOrder(orderNumber) {
