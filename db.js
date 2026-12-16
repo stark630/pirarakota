@@ -1,3 +1,11 @@
+// db.js - talks to Supabase (public, safe-to-share keys only).
+//
+//   trackOrder(number)            -> the delivery status of an order
+//   startCheckout(customer, items) -> asks our "checkout" Edge Function for a Yoco payment page
+//   checkoutStatus(reference)     -> asks whether a payment has been confirmed
+//
+// Prices are worked out on the server (never in the browser), and an order is only
+// created after Yoco confirms the payment.
 
 (function () {
     'use strict';
@@ -5,12 +13,12 @@
     const SUPABASE_URL = 'https://iaglmbukrgjxgyckeeyp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZKenMTpiwKfMfREHOMthvA_a89Vlixt';
 
-    async function rpc(name, body) {
+    async function send(url, headers, body) {
         let res;
         try {
-            res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+            res = await fetch(url, {
                 method: 'POST',
-                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify(body)
             });
         } catch (e) {
@@ -21,13 +29,33 @@
         try { data = await res.json(); } catch (e) { }
 
         if (!res.ok) {
-            throw new Error((data && (data.message || data.hint)) || ('Server error ' + res.status));
+            throw new Error((data && (data.error || data.message || data.hint)) || ('Server error ' + res.status));
         }
         return data;
     }
 
-    async function placeOrder(customer, items) {
-        return rpc('place_order', { p_customer: customer, p_items: items });
+    // a database function (used for order tracking)
+    function rpc(name, body) {
+        return send(SUPABASE_URL + '/rest/v1/rpc/' + name,
+            { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, body);
+    }
+
+    // one of our Edge Functions (used for payments)
+    function edge(name, body) {
+        return send(SUPABASE_URL + '/functions/v1/' + name,
+            { 'Content-Type': 'application/json' }, body);
+    }
+
+    // customer: { name, email, phone, street, city, postal, province }
+    // items:    [{ category: 'tee', name: 'chelete', size: 'M', colour: 'Black', qty: 1 }]
+    // Returns { ref, redirectUrl }: send the customer to redirectUrl to pay
+    function startCheckout(customer, items) {
+        return edge('checkout', { action: 'create', customer: customer, items: items });
+    }
+
+    // Returns { status: 'pending' | 'paid' | 'processing' | 'failed', orderNumber, totalCents }
+    function checkoutStatus(ref) {
+        return edge('checkout', { action: 'status', ref: ref });
     }
 
     async function trackOrder(orderNumber) {
@@ -35,5 +63,5 @@
         return data || null;
     }
 
-    window.pkdb = { placeOrder: placeOrder, trackOrder: trackOrder };
+    window.pkdb = { startCheckout: startCheckout, checkoutStatus: checkoutStatus, trackOrder: trackOrder };
 })();
